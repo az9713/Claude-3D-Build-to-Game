@@ -19,7 +19,7 @@ A realistic FPV drone simulator in Unreal Engine 5.9. The drone comes from Claud
 - Overhead map plan: `docs/map-plan.html`, made by `map/plan.py` (gate coordinates are in it). Approved December 29, 2026.
 - Public repository: https://github.com/az9713/siskin-fpv-simulator. Web pages from `docs/`: https://az9713.github.io/siskin-fpv-simulator/ (development journey) and `map-plan.html`. Private details are only in `.ignore/private.md`, which git ignores.
 - Windows download: `unreal/package.bat`, then `unreal/make_zip.py`, then a GitHub Release. Always test the extracted ZIP by eye.
-- Video: `docs/tour.mp4`, made with `-SiskinVideo` (see `unreal/README.md`). The README has a shorter copy.
+- Video: `docs/tour.mp4`, made with `-SiskinVideo` (see `unreal/README.md`). The README plays a shorter copy (33 s, 9.4 MB) that is stored by GitHub as an attachment, not in git. GitHub plays a video in a README only from such an address, with a limit of 10 MB.
 - The maps and models (`Content`, 524 MB) are not in git, because scripts make them.
 - After each new map part: make a new download and release, new pictures in `docs/img/`, and update `README.md` and `docs/index.html`.
 

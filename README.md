@@ -2,7 +2,9 @@
 
 Fly a small racing drone over a mountain lake and between the trees of a fir forest. The game runs on Windows, with the keyboard.
 
-[![Video of the game: first the menu, then the tour](docs/img/menu.jpg)](https://az9713.github.io/siskin-fpv-simulator/tour.mp4)
+https://github.com/user-attachments/assets/66655d50-f685-4e14-8db5-1d13a3476119
+
+The video shows the menu, then the automatic tour (33 seconds, no sound). If it does not play here, open the [55-second version](https://az9713.github.io/siskin-fpv-simulator/tour.mp4).
 
 **[Download the game for Windows](https://github.com/az9713/siskin-fpv-simulator/releases/latest)** · **[Read the development journey](https://az9713.github.io/siskin-fpv-simulator/)** · [See the map plan](https://az9713.github.io/siskin-fpv-simulator/map-plan.html)
 

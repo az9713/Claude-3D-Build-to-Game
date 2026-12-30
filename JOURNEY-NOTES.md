@@ -410,3 +410,5 @@ The user asked: update all documents, remove personal details, make a README wit
 - Graphics memory with the download: 3,091 MiB for the whole computer.
 - Video: 1,651 pictures of the game at exactly 30 frames per second, recorded without a window. So no other window can be in the picture.
 - Cost: $0.
+
+**The video in the README.** GitHub shows a player only for a video that was uploaded as an attachment. The browser tool failed two times to send the file (9.4 MB, then 6 MB): `The "file_upload" call was never delivered to the Chrome extension`. The page itself could get the file from a temporary branch, which was deleted after that. No issue was created.
