@@ -1,0 +1,33 @@
+partdown 3
+part "FPV camera" {
+  material "ABS"
+  mass 9 g
+  color "#3a4048"
+  bought
+  designation "Micro FPV camera, 19 x 19 mm, M2 side mounts"
+
+  param w = 19 mm in 18..19.4 mm "Body width"
+
+  // The pivot is at the origin, and the lens looks forward.
+  sketch body_plan on xz(-6 mm) { outline = rect(w, w, corner: 1.5 mm) }
+  body = extrude(body_plan, 11 mm)
+  // A stepped collar locks the lens focus.
+  sketch collar_plan on body.front { outline = circle(d: 15.5 mm) }
+  collar = extrude(collar_plan, 2 mm)
+  sketch barrel_plan on collar.front { outline = circle(d: 13 mm) }
+  barrel = extrude(barrel_plan, 6 mm)
+  barrel_edge = chamfer(edges(barrel.front, barrel.sides), 0.8 mm)
+  sketch mouth_plan on barrel.front { outline = circle(d: 10.5 mm) }
+  mouth = cut(mouth_plan, depth: 1.8 mm)
+  // The front glass bulges a little.
+  sketch glass_plan on yz { half = path([-10.8 mm, 0], line([-10.8 mm, 5 mm]), line([-11.5 mm, 5 mm]), arc([-12.9 mm, 0], radius: 9.6 mm, way: ccw)) }
+  glass = revolve(glass_plan, axis: x)
+  color glass "#3d6fd6"
+  // Cooling grooves on the back shell.
+  sketch groove_plan on body.top { lines = repeat(rect(13 mm, 1 mm), at: [[0, 3.5 mm], [0, 1.5 mm], [0, -0.5 mm]]) }
+  grooves = cut(groove_plan, depth: 0.6 mm)
+  mounts = hole(body.right, at: [0, 0], thread: "M2", depth: 4 mm)
+  mounts_l = hole(body.left, at: [0, 0], thread: "M2", depth: 4 mm)
+  color body "#4a525c"
+  frame pivot = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+}

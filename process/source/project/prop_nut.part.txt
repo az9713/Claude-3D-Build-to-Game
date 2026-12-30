@@ -1,0 +1,15 @@
+partdown 3
+part "Prop nut" {
+  material "6061-T6"
+  color "#e9b92a"
+  bought
+  designation "M5 flanged nylon-insert lock nut, aluminum"
+  sketch flange_plan on xy { outline = circle(d: 10.5 mm) }
+  flange = extrude(flange_plan, 1.2 mm)
+  sketch hex_plan on flange.top { outline = ngon(6, across: 8 mm) }
+  hex = extrude(hex_plan, 3.6 mm)
+  sketch collar_plan on hex.top { outline = circle(d: 6.8 mm) }
+  collar = extrude(collar_plan, 1 mm)
+  bore = hole(flange.bottom, at: [0, 0], d: 5.05 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

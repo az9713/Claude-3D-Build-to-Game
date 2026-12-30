@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Siskin sticks</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#17222d;color:#eef3f5;color-scheme:dark;font:600 15px/1.3 -apple-system,system-ui,sans-serif}
+body{display:grid;grid-template:1fr/1fr minmax(150px,190px) 1fr;align-items:center;justify-items:center;
+  padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.pad{position:relative;width:min(100%,82vh);aspect-ratio:1;max-width:330px;border-radius:26px;background:#22303d;border:2px solid #3d5163}
+.pad::before,.pad::after{content:"";position:absolute;background:#3d5163}
+.pad::before{left:50%;top:14%;bottom:14%;width:2px;margin-left:-1px}
+.pad::after{top:50%;left:14%;right:14%;height:2px;margin-top:-1px}
+.knob{position:absolute;z-index:1;left:50%;top:50%;width:30%;aspect-ratio:1;border-radius:50%;background:#5fc9b5;border:5px solid #3fa08e;transform:translate(-50%,-50%);pointer-events:none}
+.pad span{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:#b7c6d1;pointer-events:none}
+.pad span:first-child{top:8px}
+.pad span:nth-child(2){bottom:8px}
+main{display:grid;gap:10px;width:100%;padding:0 12px;text-align:center}
+button{min-height:48px;border:0;border-radius:12px;font:inherit;color:#17222d;background:#e9b92a}
+button.quiet{background:#3d5163;color:#eef3f5}
+button:active{background:#fff;color:#17222d}
+#link{min-height:2.6em;display:grid;place-content:center}
+#link.bad{color:#ff9d80}
+@media(orientation:portrait){body{grid-template:auto 1fr/1fr 1fr;gap:12px}main{grid-column:1/3;grid-row:1;padding:0}}
+</style>
+<div class="pad" id="left"><span id="up"></span><span id="down"></span><div class="knob"></div></div>
+<main>
+  <div id="link" class="bad" role="status">Connecting</div>
+  <button id="H"></button>
+  <button id="M"></button>
+  <button id="C" class="quiet">Camera</button>
+  <button id="R" class="quiet">Restart</button>
+</main>
+<div class="pad" id="right"><span>Forward</span><span>Back</span><div class="knob"></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const DEAD = 0.05;                       // the middle 5% of a stick counts as zero
+let hold = 1, mode = 0, key = '-', socket, heard = 0, delay = 0;
+
+function stick(pad) {
+  const s = { x: 0, y: 0, id: null, stays: false };                    // -1..1, y up. stays: y keeps its position on release
+  const knob = pad.querySelector('.knob');
+  let from;
+  s.draw = () => { knob.style.left = 50 + 35 * s.x + '%'; knob.style.top = 50 - 35 * s.y + '%'; };
+  s.release = () => { s.id = null; s.x = 0; if (!s.stays) s.y = 0; s.draw(); };
+  pad.onpointerdown = e => {
+    if (s.id !== null) return;
+    s.id = e.pointerId; pad.setPointerCapture(e.pointerId);
+    from = { px: e.clientX, py: e.clientY, x: s.x, y: s.y };           // the knob moves with the finger, without a jump
+  };
+  pad.onpointermove = e => {
+    if (e.pointerId !== s.id) return;
+    const range = pad.clientWidth * 0.35, clip = v => Math.max(-1, Math.min(1, v));
+    s.x = clip(from.x + (e.clientX - from.px) / range);
+    s.y = clip(from.y - (e.clientY - from.py) / range);
+    s.draw();
+  };
+  pad.onpointerup = pad.onpointercancel = pad.onlostpointercapture = e => { if (e.pointerId === s.id) s.release(); };
+  return s;
+}
+const left = stick($('left')), right = stick($('right'));
+const dead = v => Math.abs(v) < DEAD ? 0 : (v - Math.sign(v) * DEAD) / (1 - DEAD);
+
+function show() {
+  $('H').textContent = hold ? 'Height hold: on' : 'Height hold: off';
+  $('M').textContent = mode ? 'Mode: acro' : 'Mode: angle';
+  $('up').textContent = hold ? 'Climb' : 'Full throttle';
+  $('down').textContent = hold ? 'Descend' : 'Motors off';
+}
+for (const id of 'HMCR') $(id).onpointerdown = () => {
+  key = id;
+  if (id === 'R' && !hold) { left.y = -1; left.draw(); }               // restart with the throttle at zero
+};
+
+function connect() {
+  socket = new WebSocket('ws://' + location.host);
+  socket.onmessage = e => {
+    const [h, m, throttle, , , , , stamp] = e.data.split(' ').map(Number);
+    if (h !== hold) {                                                  // height hold off: start at the present throttle
+      hold = h; left.release(); left.stays = !h;
+      left.y = h ? 0 : throttle * 2 - 1; left.draw();
+    }
+    mode = m; heard = performance.now(); delay += (heard - stamp - delay) * 0.1; show();
+  };
+  socket.onclose = () => setTimeout(connect, 500);
+}
+setInterval(() => {
+  const live = heard && performance.now() - heard < 700, open = socket.readyState === 1;
+  $('link').className = live ? '' : 'bad';
+  $('link').textContent = live ? `Connected, ${Math.round(delay)} ms` : open ? 'Start the game on the computer' : 'No link to the computer';
+}, 250);
+setInterval(() => {
+  if (socket.readyState !== 1 || document.hidden) return;
+  // roll, pitch, throttle 0..1, yaw, height hold as this page knows it, time, key
+  const y = hold ? dead(left.y) : left.y;
+  socket.send([dead(right.x), dead(right.y), (y + 1) / 2, dead(left.x)].map(v => v.toFixed(4)).join(' ') + ` ${hold} ${performance.now().toFixed(1)} ${key}`);
+  key = '-';
+}, 16);
+document.addEventListener('visibilitychange', () => { left.release(); right.release(); });
+document.addEventListener('gesturestart', e => e.preventDefault());
+show(); connect();
+</script>

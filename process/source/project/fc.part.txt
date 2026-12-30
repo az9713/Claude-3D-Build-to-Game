@@ -1,0 +1,40 @@
+partdown 3
+part "Flight controller" {
+  material "FR4" (density: 1900 kg/m3)
+  // rough: 8 g for the board, plus 3 g for a small radio receiver and its wires, which aren't drawn.
+  mass 11 g
+  color "#1f5a52"
+  bought
+  designation "Flight controller, F7 or H7, 30.5 x 30.5 mm M3"
+  param stack = 30.5 mm in 25..31 mm "Hole spacing"
+  param z0 = 18.4 mm in 14..22 mm "Height of its rubber feet"
+
+  sketch board_plan on xy(z0 + 2.2 mm) {
+    outline = rect(36.5 mm, 36.5 mm, corner: 4 mm) - repeat(circle(d: 3.4 mm), at: grid(center: [0, 0], count: [2, 2], step: [stack, stack]))
+  }
+  board = extrude(board_plan, 1.6 mm)
+  sketch grommet_plan on xy(z0) { rings = repeat(circle(d: 6 mm) - circle(d: 3.4 mm), at: grid(center: [0, 0], count: [2, 2], step: [stack, stack])) }
+  grommets = extrude(grommet_plan, 6 mm)
+  color grommets "#e9b92a"
+  // The processor, the motion sensor and the memory.
+  sketch chip_plan on board.top {
+    processor = rect(10 mm, 10 mm, turn: 45 deg)
+    sensor = rect(3 mm, 2.5 mm, center: [0, 11 mm])
+    memory = rect(5 mm, 4 mm, center: [-10 mm, -4 mm])
+    regulator = rect(4 mm, 4 mm, center: [10.5 mm, 4 mm])
+  }
+  chips = extrude(chip_plan, 1.1 mm)
+  color chips "#3a3f46"
+  // USB faces the side, clear of the arms.
+  sketch usb_plan on board.top { shell = rect(7 mm, 9 mm, center: [-14.9 mm, 6 mm]) }
+  usb = extrude(usb_plan, 3.2 mm)
+  sketch usb_mouth_plan on usb.left { mouth = rect(7.6 mm, 2.2 mm, center: [-6 mm, z0 + 5.4 mm], corner: 0.9 mm) }
+  usb_mouth = cut(usb_mouth_plan, depth: 5 mm)
+  color usb "#b9bec4"
+  // Plugs for the camera, receiver and speed controller.
+  sketch plug_plan on board.top { plugs = repeat(rect(9 mm, 4 mm), at: [[0, -15.5 mm], [0, 15.8 mm]]) }
+  plugs = extrude(plug_plan, 2.6 mm)
+  color plugs "#e8e3d5"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame lock_places = spin(place(origin: [stack / 2, stack / 2, z0 + 6 mm], z: [0, 0, 1], x: [1, 0, 0]), count: 4, about: z)
+}

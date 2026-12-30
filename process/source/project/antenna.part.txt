@@ -1,0 +1,21 @@
+partdown 3
+part "Video antenna" {
+  material "ABS"
+  mass 6 g
+  color "#58c4b8"
+  bought
+  designation "5.8 GHz circular polarized antenna, SMA, 50 mm"
+  param stem = 26 mm in 10..60 mm "Stem length"
+  // The seat is at the origin. The plug goes down into the mount.
+  sketch plug_plan on xy(-6 mm) { outline = circle(d: 6.2 mm) }
+  plug = extrude(plug_plan, 7 mm)
+  color plug "#d9b45a"
+  sketch nut_plan on xy { outline = ngon(6, across: 8 mm) }
+  nut = extrude(nut_plan, 6 mm)
+  color nut "#d9b45a"
+  sketch stem_plan on nut.top { outline = circle(d: 3.6 mm) }
+  stem_rod = extrude(stem_plan, stem - 4 mm)
+  sketch cap_plan on xz { half = path([0, stem], line([4 mm, stem]), arc([8.2 mm, stem + 4 mm], radius: 4.2 mm, way: ccw), line([8.2 mm, stem + 9 mm]), arc([0, stem + 15 mm], through: [5.8 mm, stem + 13.6 mm])) }
+  cap = revolve(cap_plan, axis: y)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

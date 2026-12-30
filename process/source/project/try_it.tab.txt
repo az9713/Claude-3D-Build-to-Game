@@ -1,0 +1,612 @@
+{
+ "title": "Try it",
+ "about": "Take off, fly the gate and land, or swap the battery",
+ "show": "world",
+ "format": "4.161",
+ "physics": 8,
+ "result": "simulated",
+ "place": "meadow",
+ "air": {},
+ "design": {
+  "standIns": {
+   "standoff": [],
+   "front_standoff": [],
+   "rear_standoff": [],
+   "camera": [],
+   "camera_screw": [],
+   "esc": [],
+   "flight_controller": [],
+   "video_tx": [],
+   "battery_plug": [],
+   "strap": [],
+   "stator": [],
+   "prop_nut": [],
+   "battery_pad": [],
+   "arm_bolt": [],
+   "top_screw": [],
+   "front_screw": [],
+   "front_low_screw": [],
+   "rear_screw": [],
+   "rear_low_screw": [],
+   "stack_bolt": [],
+   "motor_screw": [],
+   "video_screw": [],
+   "stack_nut": [],
+   "lock_nut": [],
+   "mid_plate": [],
+   "tail_mount": [],
+   "antenna": [],
+   "bell_1": [],
+   "bell_2": [],
+   "bell_3": [],
+   "bell_4": [],
+   "bumper": [
+    {
+     "cylinder": [
+      "30 mm",
+      "5 mm"
+     ],
+     "at": [
+      0,
+      0,
+      "-2.5 mm"
+     ]
+    }
+   ],
+   "arm": [
+    {
+     "box": [
+      "arm.reach",
+      "14 mm",
+      "arm.t"
+     ],
+     "at": [
+      "arm.reach / 2",
+      0,
+      "arm.t / 2"
+     ]
+    }
+   ],
+   "bottom_plate": [
+    {
+     "box": [
+      "50 mm",
+      "50 mm",
+      "bottom_plate.t"
+     ],
+     "at": [
+      0,
+      0,
+      "bottom_plate.t / 2"
+     ]
+    }
+   ],
+   "top_plate": [
+    {
+     "box": [
+      "34 mm",
+      "128 mm",
+      "top_plate.t"
+     ],
+     "at": [
+      0,
+      0,
+      "top_plate.z0 + top_plate.t / 2"
+     ]
+    }
+   ],
+   "cage_left": [
+    {
+     "box": [
+      "2 mm",
+      "24 mm",
+      "25 mm"
+     ],
+     "at": [
+      "10.8 mm",
+      "-58 mm",
+      "22.5 mm"
+     ]
+    }
+   ],
+   "cage_right": [
+    {
+     "box": [
+      "2 mm",
+      "24 mm",
+      "25 mm"
+     ],
+     "at": [
+      "10.8 mm",
+      "-58 mm",
+      "22.5 mm"
+     ]
+    }
+   ],
+   "battery": [
+    {
+     "box": [
+      "battery.w",
+      "battery.l",
+      "battery.h"
+     ],
+     "at": [
+      0,
+      0,
+      "battery.h / 2"
+     ]
+    }
+   ],
+   "prop_1": [],
+   "prop_2": [],
+   "prop_3": [],
+   "prop_4": []
+  }
+ },
+ "props": {
+  "pad": {
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "shapes": [
+    {
+     "cylinder": [
+      "700 mm",
+      "2 mm"
+     ],
+     "at": [
+      0,
+      0,
+      "1 mm"
+     ],
+     "color": "#e98a3a",
+     "material": "rubber",
+     "ghost": true
+    },
+    {
+     "cylinder": [
+      "560 mm",
+      "1 mm"
+     ],
+     "at": [
+      0,
+      0,
+      "2 mm"
+     ],
+     "color": "#22303d",
+     "material": "rubber",
+     "ghost": true
+    }
+   ]
+  },
+  "gate": {
+   "at": [
+    0,
+    "-3 m",
+    0
+   ],
+   "fixed": true,
+   "shapes": [
+    {
+     "box": [
+      "90 mm",
+      "60 mm",
+      "1.9 m"
+     ],
+     "at": [
+      "-700 mm",
+      0,
+      "950 mm"
+     ],
+     "color": "#58c4b8",
+     "material": "foam"
+    },
+    {
+     "box": [
+      "90 mm",
+      "60 mm",
+      "1.9 m"
+     ],
+     "at": [
+      "700 mm",
+      0,
+      "950 mm"
+     ],
+     "color": "#58c4b8",
+     "material": "foam"
+    },
+    {
+     "box": [
+      "1.49 m",
+      "60 mm",
+      "220 mm"
+     ],
+     "at": [
+      0,
+      0,
+      "2 m"
+     ],
+     "color": "#e9b92a",
+     "material": "foam"
+    },
+    {
+     "box": [
+      "900 mm",
+      "2 mm",
+      "150 mm"
+     ],
+     "at": [
+      0,
+      "31 mm",
+      "2 m"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      0
+     ],
+     "text": "SISKIN",
+     "ink": "#22303d",
+     "color": "#e9b92a",
+     "ghost": true
+    }
+   ]
+  }
+ },
+ "grips": {
+  "battery": {
+   "kind": "claw",
+   "at": [
+    0,
+    0,
+    "23 mm"
+   ],
+   "from": [
+    0,
+    0,
+    1
+   ],
+   "thumb": [
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   "38 deg",
+   "12 deg"
+  ],
+  "at": [
+   "design",
+   0,
+   0,
+   "40 mm"
+  ],
+  "span": "620 mm"
+ },
+ "scenes": [
+  {
+   "title": "Fly the gate",
+   "duration": "14 s",
+   "expect": [
+    "design stays upright",
+    "travel of design over 3 m"
+   ],
+   "inputs": [
+    "110 mm <= prop.d <= 135 mm",
+    "all.mass < 900 g"
+   ],
+   "readouts": [
+    {
+     "name": "Height",
+     "rise": "design"
+    },
+    {
+     "name": "Motor 1",
+     "rpm": "motor_1"
+    }
+   ],
+   "steps": [
+    {
+     "t": "0.5 s",
+     "for": "2 s",
+     "fly": [
+      0,
+      0,
+      "1.2 m"
+     ],
+     "spinSpeed": "20000 rpm",
+     "button": "Take off"
+    },
+    {
+     "t": "0.5 s",
+     "for": "2 s",
+     "camera": {
+      "span": "1.6 m"
+     }
+    },
+    {
+     "t": "4 s",
+     "for": "3.5 s",
+     "fly": [
+      0,
+      "-4.6 m",
+      "1.2 m"
+     ],
+     "spinSpeed": "20000 rpm",
+     "button": "Fly the gate"
+    },
+    {
+     "t": "4 s",
+     "for": "2 s",
+     "camera": {
+      "span": "2.6 m"
+     }
+    },
+    {
+     "t": "9 s",
+     "for": "2.5 s",
+     "fly": [
+      0,
+      "-4.6 m",
+      "60 mm"
+     ],
+     "spinSpeed": "20000 rpm",
+     "button": "Land"
+    },
+    {
+     "t": "12.5 s",
+     "for": "0.5 s",
+     "fly": [
+      0,
+      "-4.6 m",
+      "10 mm"
+     ],
+     "spinSpeed": 0
+    }
+   ]
+  },
+  {
+   "title": "Swap battery",
+   "duration": "5 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "inputs": [
+    "battery.w <= 36.5 mm"
+   ],
+   "camera": {
+    "from": [
+     "50 deg",
+     "20 deg"
+    ],
+    "at": [
+     "design",
+     0,
+     "-30 mm",
+     "50 mm"
+    ],
+    "span": "420 mm"
+   },
+   "steps": [
+    {
+     "t": "0.5 s",
+     "for": "1.2 s",
+     "carry": "battery",
+     "to": [
+      "design",
+      0,
+      "-130 mm",
+      "41.5 mm"
+     ],
+     "lift": 0,
+     "hold": "0.4 s",
+     "button": "Slide it out"
+    },
+    {
+     "t": "2.1 s",
+     "for": "1.2 s",
+     "carry": "battery",
+     "to": [
+      0,
+      "-230 mm",
+      "8 mm"
+     ],
+     "lift": "20 mm"
+    }
+   ],
+   "design": {
+    "loose": [
+     "battery"
+    ],
+    "standIns": {
+     "standoff": [],
+     "front_standoff": [],
+     "rear_standoff": [],
+     "camera": [],
+     "camera_screw": [],
+     "esc": [],
+     "flight_controller": [],
+     "video_tx": [],
+     "battery_plug": [],
+     "strap": [],
+     "stator": [],
+     "prop_nut": [],
+     "battery_pad": [],
+     "arm_bolt": [],
+     "top_screw": [],
+     "front_screw": [],
+     "front_low_screw": [],
+     "rear_screw": [],
+     "rear_low_screw": [],
+     "stack_bolt": [],
+     "motor_screw": [],
+     "video_screw": [],
+     "stack_nut": [],
+     "lock_nut": [],
+     "mid_plate": [],
+     "tail_mount": [],
+     "antenna": [],
+     "bell_1": [],
+     "bell_2": [],
+     "bell_3": [],
+     "bell_4": [],
+     "bumper": [
+      {
+       "cylinder": [
+        "30 mm",
+        "5 mm"
+       ],
+       "at": [
+        0,
+        0,
+        "-2.5 mm"
+       ]
+      }
+     ],
+     "arm": [
+      {
+       "box": [
+        "arm.reach",
+        "14 mm",
+        "arm.t"
+       ],
+       "at": [
+        "arm.reach / 2",
+        0,
+        "arm.t / 2"
+       ]
+      }
+     ],
+     "bottom_plate": [
+      {
+       "box": [
+        "50 mm",
+        "50 mm",
+        "bottom_plate.t"
+       ],
+       "at": [
+        0,
+        0,
+        "bottom_plate.t / 2"
+       ]
+      }
+     ],
+     "top_plate": [
+      {
+       "box": [
+        "34 mm",
+        "128 mm",
+        "top_plate.t"
+       ],
+       "at": [
+        0,
+        0,
+        "top_plate.z0 + top_plate.t / 2"
+       ]
+      }
+     ],
+     "cage_left": [
+      {
+       "box": [
+        "2 mm",
+        "24 mm",
+        "25 mm"
+       ],
+       "at": [
+        "10.8 mm",
+        "-58 mm",
+        "22.5 mm"
+       ]
+      }
+     ],
+     "cage_right": [
+      {
+       "box": [
+        "2 mm",
+        "24 mm",
+        "25 mm"
+       ],
+       "at": [
+        "10.8 mm",
+        "-58 mm",
+        "22.5 mm"
+       ]
+      }
+     ],
+     "battery": [
+      {
+       "box": [
+        "battery.w",
+        "battery.l",
+        "battery.h"
+       ],
+       "at": [
+        0,
+        0,
+        "battery.h / 2"
+       ]
+      }
+     ],
+     "prop_1": [
+      {
+       "cylinder": [
+        "prop.d",
+        "4 mm"
+       ],
+       "at": [
+        0,
+        0,
+        "3.6 mm"
+       ]
+      }
+     ],
+     "prop_2": [
+      {
+       "cylinder": [
+        "prop.d",
+        "4 mm"
+       ],
+       "at": [
+        0,
+        0,
+        "3.6 mm"
+       ]
+      }
+     ],
+     "prop_3": [
+      {
+       "cylinder": [
+        "prop.d",
+        "4 mm"
+       ],
+       "at": [
+        0,
+        0,
+        "3.6 mm"
+       ]
+      }
+     ],
+     "prop_4": [
+      {
+       "cylinder": [
+        "prop.d",
+        "4 mm"
+       ],
+       "at": [
+        0,
+        0,
+        "3.6 mm"
+       ]
+      }
+     ]
+    }
+   },
+   "air": null
+  }
+ ]
+}

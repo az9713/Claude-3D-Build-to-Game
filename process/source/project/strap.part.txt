@@ -1,0 +1,25 @@
+partdown 3
+part "Battery strap" {
+  material "Nylon webbing" (density: 700 kg/m3)
+  color "#e9b92a"
+  bought
+  designation "Battery strap, 18 mm x 220 mm, rubber backed, metal buckle"
+  param w = 18 mm in 15..20 mm "Width"
+  let inside = 18.3 mm
+  let z_low = 35 mm
+  let z_high = 86.1 mm
+  // The loop goes under the top plate and over the battery.
+  sketch loop_plan on xz {
+    outer = polygon([[-inside - 1.4 mm, z_low - 1.4 mm], [inside + 1.4 mm, z_low - 1.4 mm], [inside + 1.4 mm, z_high + 1.4 mm], [-inside - 1.4 mm, z_high + 1.4 mm]], corner: [1.2 mm, 1.2 mm, 3 mm, 3 mm])
+    inner = polygon([[-inside, z_low], [inside, z_low], [inside, z_high], [-inside, z_high]], corner: [0, 0, 1.6 mm, 1.6 mm])
+    outline = outer - inner
+  }
+  loop = extrude(loop_plan, w, both: true)
+  // The buckle lies on top, away from the props.
+  sketch buckle_plan on loop.top { bar = rect(6 mm, w + 5 mm, center: [6 mm, 0], corner: 1.5 mm) - rect(2.4 mm, w + 1 mm, center: [6 mm, 0]) }
+  buckle = extrude(buckle_plan, 1.6 mm)
+  color buckle "#aeb4ba"
+  sketch end_plan on loop.top { flap = rect(17 mm, w - 1 mm, center: [-6 mm, 0], corner: 2 mm) }
+  flap = extrude(end_plan, 1.1 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

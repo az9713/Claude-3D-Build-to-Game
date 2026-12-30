@@ -1,0 +1,47 @@
+{
+ "title": "Arm at full throttle",
+ "format": "5.161",
+ "target": 3,
+ "maxDeflection": "1.5 mm",
+ "body": "arm[0]",
+ "inputs": [
+  "abs(arm.reach - 113.14 mm) < 5 mm",
+  "abs(arm.arm_bolt - 36 mm) < 2 mm",
+  "prop.d"
+ ],
+ "partMaterial": "Carbon fiber",
+ "madeFor": {
+  "loads": "source=d1jsn6x12166136261;axis=z;parts=0s7mb,4,0 2l25h,1,0 5dm0t,1,1 7w25x,1,0 ae5v9,4,1 ahd8h,2,0 by65e,6,1 czyni,36,6 fvy5j,1,0 gzcab,8,0 h1tgr,8,0 hn77o,1,1 iiz79,1,0 o3t56,1,0 p1bpw,1,0 r7baz,1,0 sfd5i,1,0 stak5,1,0 v3fcz,4,0 v46oo,3,3 xd7il,4,1 y11jt,4,1 ydcwa,1,0 zy2pc,1,0;5dm0t:contact=0.2,126.6,0.2,68.2 -13.5,13.5,-13.5,13.5 0,6,6,6;ae5v9:contact=0.2,126.6,96.3,126.6 -13.5,13.5,-13.5,13.5 0,6,6,6;by65e:contact=0.2,126.6,23.5,28.8 -13.5,13.5,9.3,13.5 0,6,4.9,6;czyni:contact=0.2,126.6,17.5,32,104.6,104.6,115.9,115.9,25.6,40,110.3,110.3,121.6,121.6 -13.5,13.5,-8.5,-8.5,-4,-4,2.8,2.8,-2.8,-2.8,4,4,8.5,8.5 0,6,0,0,0,0,0,0,6,6,6,6,6,6;hn77o:contact=0.2,126.6,0.2,45.9 -13.5,13.5,-13.5,13.5 0,6,0,0;v46oo:contact=0.2,126.6,0.2,0.2,0.2,0.2,13.5,13.5 -13.5,13.5,-13.5,-13.5,0.2,-0.2,13.5,13.5 0,6,0,0,0,6,6,6;xd7il:contact=0.2,126.6,97.4,126.6 -13.5,13.5,-13.5,13.5 0,6,0,5;y11jt:contact=0.2,126.6,102.2,124.1 -13.5,13.5,-11,11 0,6,6,6;czyni:material=Steel;abs(arm.reach - 113.14 mm) < 5 mm @ arm.reach:mm1:113.14 @ abs(arm.reach-113.14) < 5=true;abs(arm.arm_bolt - 36 mm) < 2 mm @ arm.arm_bolt:mm1:36 @ abs(arm.arm_bolt-36) < 2=true;prop.d @ prop.d:mm1:129.5 @ prop.d=129.5;xd7il:layout=3940,113.1,0,0,0,126.4,27,6;v3fcz:layout=45100,124.5,4,-1.5,29.8,126.4,27,6;czyni:layout=2760,73.5,1.5,1.5,11.7,126.4,27,6;#=n143ss",
+  "touches": "0=1;0:czyni=1;1=1;1:xd7il=1;1:czyni=1",
+  "strength": "formed=;settings=1o5yncp;layers=;figures=1631982127;yield=450",
+  "answer": "source=d1jsn6x12166136261;axis=z;solid=374457510;strength=108946592;up=[0,0,1];asked=2214933841;seconds=15"
+ },
+ "partBox": [
+  [0.23,-13.48,0],
+  [126.64,13.5,6]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "clamps": [
+  {
+   "name": "Bolt holes",
+   "faces": [
+    "root_holes hole [0,0,-1] from [19.97,-1.6,0] to [23.17,1.6,6] 0t7z-m3x4-314-4nvw-@anv1",
+    "root_holes hole [0,0,-1] from [34.4,-1.6,0] to [37.6,1.6,6] 0t7z-s0yb-314-1kr5-@71zq"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Thrust",
+   "faces": [
+    "motor_holes hole [0,0,-1] from [117.2,4.06,0] to [120.4,7.26,6] 0t7z-seke-314-0ms4-0hkx-@n816",
+    "motor_holes hole [0,0,-1] from [117.2,-7.26,0] to [120.4,-4.06,6] 0t7z-em1k-314-8wct-1d88-@v9wz",
+    "motor_holes hole [0,0,-1] from [105.88,4.06,0] to [109.08,7.26,6] 0t7z-bkrc-314-1d88-8wct-@od6p",
+    "motor_holes hole [0,0,-1] from [105.88,-7.26,0] to [109.08,-4.06,6] 0t7z-lbb2-314-0hkx-0ms4-@sxf0"
+   ],
+   "force": [0,0,"15 N"],
+   "torque": [0,0,"200 N·mm"]
+  }
+ ]
+}

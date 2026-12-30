@@ -1,0 +1,31 @@
+partdown 3
+part "Bottom plate" {
+  material "Carbon fiber" (density: 1550 kg/m3)
+  color "#2c3036"
+  made by cnc_router
+  or made by waterjet
+
+  param t = 2 mm in 1.5..3 mm "Thickness"
+  param arm_bolt = 36 mm in 32..40 mm "Center to arm bolts"
+  param stack = 30.5 mm in 25..31 mm "Electronics hole spacing"
+  let e = arm_bolt * cos(45 deg)
+
+  // A small X that clamps the four arm roots from below.
+  sketch plan on xy {
+    leg = slot(from: [0, 0], to: [e, e], width: 14 mm)
+    outline = round(spin(leg, count: 4) + rect(30 mm, 30 mm, corner: 5 mm), 5 mm)
+  }
+  plate = extrude(plan, t)
+  // The electronics bolts also pin each arm.
+  stack_holes = hole(plate.bottom, at: grid(center: [0, 0], count: [2, 2], step: [stack, stack]), d: 3.2 mm)
+  // The outer bolts run up into the main standoffs.
+  arm_holes = hole(plate.bottom, at: grid(center: [0, 0], count: [2, 2], step: [2 * e, 2 * e]), d: 3.2 mm)
+  // An opening saves weight where nothing is clamped.
+  light_hole = hole(plate.bottom, at: [0, 0], d: 9 mm)
+  edge_break = chamfer(edges(plate.bottom, plate.sides), 0.4 mm)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame arm_seats = spin(place(origin: [0, 0, t], z: [0, 0, 1], x: [1, 1, 0]), count: 4, about: z)
+  frame stack_bolts = axis(stack_holes, at: plate.bottom)
+  frame arm_bolts = axis(arm_holes, at: plate.bottom)
+}

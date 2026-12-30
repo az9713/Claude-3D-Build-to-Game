@@ -1,0 +1,44 @@
+partdown 3
+part "Top plate" {
+  material "Carbon fiber" (density: 1550 kg/m3)
+  color "#2c3036"
+  made by cnc_router
+  or made by waterjet
+
+  param t = 2 mm in 1.5..3 mm "Thickness"
+  param z0 = 35 mm in 30..45 mm "Height of its underside"
+  param arm_bolt = 36 mm in 32..40 mm "Center to arm bolts"
+  let e = arm_bolt * cos(45 deg)
+
+  // The battery sits on this plate, between the four outer screws.
+  sketch plan on xy(z0) {
+    leg = slot(from: [0, 0], to: [e, e], width: 11 mm)
+    waist = rect(49 mm, 44 mm, corner: 6 mm)
+    nose = polygon([[-17.5 mm, 0], [-17.5 mm, -47 mm], [-14.5 mm, -57 mm], [-13 mm, -64 mm], [13 mm, -64 mm], [14.5 mm, -57 mm], [17.5 mm, -47 mm], [17.5 mm, 0]], corner: [0, 5 mm, 8 mm, 4 mm, 4 mm, 8 mm, 5 mm, 0])
+    tail = polygon([[-16 mm, 0], [-16 mm, 50 mm], [-14 mm, 58 mm], [-14 mm, 65 mm], [14 mm, 65 mm], [14 mm, 58 mm], [16 mm, 50 mm], [16 mm, 0]], corner: [0, 8 mm, 8 mm, 4.5 mm, 4.5 mm, 8 mm, 8 mm, 0])
+    outline = round(spin(leg, count: 4) + waist + nose + tail, 4 mm)
+  }
+  plate = extrude(plan, t)
+  arm_holes = hole(plate.top, at: grid(center: [0, 0], count: [2, 2], step: [2 * e, 2 * e]), d: 3.2 mm)
+  front_holes = hole(plate.top, at: [[-12.2 mm, -41.5 mm], [12.2 mm, -41.5 mm]], d: 3.2 mm)
+  rear_holes = hole(plate.top, at: [[-10 mm, 60 mm], [10 mm, 60 mm]], d: 3.2 mm)
+  sketch slots on plate.top { slits = repeat(rect(2.2 mm, 8.2 mm, center: [0, -53 mm]), at: [[-10.8 mm, 0], [10.8 mm, 0]]) }
+  cage_slots = cut(slots)
+  // The battery strap passes through here. Rounded ends keep it from tearing.
+  sketch strap_plan on plate.top { slits = repeat(slot(from: [0, -9.6 mm], to: [0, 9.6 mm], width: 2.6 mm), at: [[-19 mm, 0], [19 mm, 0]]) }
+  strap_slots = cut(strap_plan)
+  sketch windows on plate.top {
+    cells = repeat(rect(20 mm, 11 mm, corner: 3 mm), at: [[0, -22 mm], [0, -7 mm], [0, 8 mm], [0, 23 mm]])
+    tail_window = rect(16 mm, 12 mm, center: [0, 45 mm], corner: 3 mm)
+    nose_window = rect(10 mm, 8 mm, center: [0, -41 mm], corner: 2.5 mm)
+    // Room for the lens when the camera tilts right back.
+    lens_window = rect(14 mm, 5.8 mm, center: [0, -57.2 mm], corner: 1.5 mm)
+  }
+  light_windows = cut(windows)
+  edge_break = chamfer(edges(plate.top, plate.sides), 0.4 mm)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame arm_screws = axis(arm_holes, at: plate.top)
+  frame front_screws = axis(front_holes, at: plate.top)
+  frame rear_screws = axis(rear_holes, at: plate.top)
+}

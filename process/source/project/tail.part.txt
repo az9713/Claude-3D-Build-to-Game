@@ -1,0 +1,29 @@
+partdown 3
+part "Tail mount" {
+  material "TPU"
+  color "#e9b92a"
+  made by print(walls: 3, infill: 40)
+  or made by injection_mold
+
+  param z0 = 10 mm in 6..14 mm "Height of its floor"
+  param h = 25 mm in 20..35 mm "Height between the plates"
+  param lean = 35 deg in 20..60 deg "Antenna lean"
+
+  // The rear standoffs run through this soft block, so it needs no screws.
+  sketch block_plan on xy(z0) {
+    outline = polygon([[-14 mm, 55.5 mm], [14 mm, 55.5 mm], [14 mm, 62 mm], [9.5 mm, 71 mm], [-9.5 mm, 71 mm], [-14 mm, 62 mm]], corner: [1.5 mm, 1.5 mm, 5 mm, 4 mm, 4 mm, 5 mm])
+  }
+  block = extrude(block_plan, h)
+  // A leaning tube holds the video antenna clear of the battery and props.
+  frame antenna_axis = place(origin: [0, 70.5 mm, z0 + h - 3 mm], z: [0, sin(lean), cos(lean)], x: [1, 0, 0])
+  frame antenna_seat = place(origin: [0, 70.5 mm + 15 mm * sin(lean), z0 + h - 3 mm + 15 mm * cos(lean)], z: [0, sin(lean), cos(lean)], x: [1, 0, 0])
+  sketch tube_plan on antenna_axis { outline = circle(d: 11 mm) }
+  antenna_tube = extrude(tube_plan, 15 mm)
+  posts = hole(block.top, at: [[-10 mm, 60 mm], [10 mm, 60 mm]], d: 5.7 mm)
+  // The battery plug stands on edge between the standoffs.
+  sketch plug_plan on block.back { plug = rect(8.3 mm, 16.2 mm, center: [0, z0 + 9.6 mm], corner: 0.6 mm) }
+  plug_pocket = cut(plug_plan)
+  sketch cable_plan on antenna_seat { outline = circle(d: 6.6 mm) }
+  cable_hole = cut(cable_plan, depth: 23 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

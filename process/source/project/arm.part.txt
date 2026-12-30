@@ -1,0 +1,39 @@
+partdown 3
+part "Arm" {
+  material "Carbon fiber" (density: 1550 kg/m3, modulus: 52 GPa, yield: 450 MPa)
+  color "#2c3036"
+  made by cnc_router
+  or made by waterjet
+
+  param t = 6 mm in 4..8 mm "Thickness"
+  param reach = 113.14 mm in 105..125 mm "Center to motor"
+  param root_w = 17 mm in 14..20 mm "Width at the root"
+  param tip_w = 12.5 mm in 10..16 mm "Width near the motor"
+  param arm_bolt = 36 mm in 32..40 mm "Center to outer bolt"
+  param stack = 30.5 mm in 25..31 mm "Electronics hole spacing"
+  let stack_r = stack / 2 * sqrt(2)
+  let gap = 0.15 mm
+
+  // The arm widens toward the root, where a crash bends it most. Its pointed end meets the other three.
+  sketch plan on xy {
+    beam = polygon([[gap * 1.5, 0], [root_w / 2 + gap * 1.5, -root_w / 2], [arm_bolt + 6 mm, -root_w / 2], [reach - 21 mm, -tip_w / 2], [reach - 8 mm, -11.5 mm], [reach - 8 mm, 11.5 mm], [reach - 21 mm, tip_w / 2], [arm_bolt + 6 mm, root_w / 2], [root_w / 2 + gap * 1.5, root_w / 2]], corner: [0, 0, 30 mm, 14 mm, 0, 0, 14 mm, 30 mm, 0])
+    pad = circle(d: 27 mm, center: [reach, 0])
+    outline = beam + pad
+  }
+  arm = extrude(plan, t)
+  root_holes = hole(arm.top, at: [[stack_r, 0], [arm_bolt, 0]], d: 3.2 mm)
+  // Four screws hold the motor from below.
+  motor_holes = hole(arm.top, at: ring(center: [reach, 0], d: 16 mm, count: 4, start: 45 deg), d: 3.2 mm)
+  // Room for the end of the motor shaft.
+  shaft_hole = hole(arm.top, at: [reach, 0], d: 7 mm)
+  edge_break = chamfer(edges(arm.top + arm.bottom, arm.sides), 0.5 mm)
+  // The name is cut lightly, so it costs no strength.
+  sketch name on arm.top { words = text("SISKIN 5", height: 5 mm, font: bold, at: [reach - 48 mm, -2.5 mm], align: center) }
+  name_cut = cut(name, depth: 0.2 mm)
+  color name_cut.floor "#e9edf0"
+
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame motor = place(origin: [reach, 0, t], z: [0, 0, 1], x: [1, 0, 0])
+  frame under_motor = place(origin: [reach, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame motor_bolts = axis(motor_holes, at: arm.bottom)
+}

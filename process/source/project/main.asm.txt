@@ -1,0 +1,129 @@
+partdown 3
+assembly "Siskin 5 FPV quadcopter" {
+  // The nose points toward -Y. Motors count 1 rear right, 2 front right, 3 rear left, 4 front left, as flight software does.
+  param camera_tilt = 30 deg in 0..45 deg "Camera tilt"
+
+  // Frame: four arms, clamped between two plates.
+  use bottom_plate = part("bottom_plate.part")
+  use arm = part("arm.part", copies: 4)
+  use mid_plate = part("mid_plate.part")
+  use top_plate = part("top_plate.part")
+  joint base = fixed(world, bottom_plate.o, same_way: true)
+  joint arm_roots = fixed(bottom_plate.arm_seats, arm.root, same_way: true)
+  joint mid_mount = fixed(world, mid_plate.o, same_way: true)
+  joint top_mount = fixed(world, top_plate.o, same_way: true)
+  use bumper = part("skid.part", copies: 4)
+  joint bumper_mount = fixed(arm.under_motor, bumper.seat, same_way: true)
+
+  // Eight standoffs hold the plates apart.
+  use standoff = part("standoff.part", copies: 4)
+  use front_standoff = part("standoff.part", copies: 2)
+  use rear_standoff = part("standoff.part", copies: 2)
+  joint standoff_mount = fixed(mid_plate.standoff_seats, standoff.foot)
+  joint front_standoff_mount = fixed(mid_plate.front_seats, front_standoff.foot)
+  joint rear_standoff_mount = fixed(mid_plate.rear_seats, rear_standoff.foot)
+
+  // Camera cage, with the tilt set by its side screws.
+  use cage_left = part("cam_side.part")
+  use cage_right = part("cam_side.part", mirror: yz)
+  frame cage_place = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  joint cage_left_mount = fixed(cage_place, cage_left.o, same_way: true)
+  joint cage_right_mount = fixed(cage_place, cage_right.o, same_way: true)
+  use camera = part("camera.part")
+  joint camera_angle = revolute(cage_left.tilt_axis, camera.pivot, same_way: true, limit: 0..45 deg, at: camera_tilt)
+  // The side screws clamp the camera, so it holds its angle until it's pushed.
+  physics tilt_grip = friction(camera_angle, holds: 0.15 Nm)
+  use camera_screw = part("small_screw.part", length: 5 mm, copies: 2)
+  joint camera_screw_l = fixed(cage_left.screw_seat, camera_screw[0].seat)
+  joint camera_screw_r = fixed(cage_right.screw_seat, camera_screw[1].seat)
+
+  // Electronics.
+  use esc = part("esc.part")
+  use flight_controller = part("fc.part")
+  use video_tx = part("video_tx.part")
+  joint esc_mount = fixed(world, esc.o, same_way: true)
+  joint fc_mount = fixed(world, flight_controller.o, same_way: true)
+  joint video_mount = fixed(world, video_tx.o, same_way: true)
+
+  // Tail: battery plug and video antenna.
+  use tail_mount = part("tail.part")
+  use battery_plug = part("power_plug.part")
+  use antenna = part("antenna.part")
+  joint tail_fit = fixed(world, tail_mount.o, same_way: true)
+  joint plug_fit = fixed(world, battery_plug.o, same_way: true)
+  joint antenna_fit = fixed(tail_mount.antenna_seat, antenna.seat, same_way: true)
+
+  // Motors. Each bell turns on its own axis and carries its prop.
+  use stator = part("motor_base.part", copies: 4)
+  joint stator_mount = fixed(arm.motor, stator.foot_seat, same_way: true)
+  use bell_1 = part("motor_bell.part")
+  use bell_2 = part("motor_bell.part")
+  use bell_3 = part("motor_bell.part")
+  use bell_4 = part("motor_bell.part")
+  joint motor_1 = revolute(stator[1].spin_axis, bell_1.spin_axis, same_way: true, at: 20 deg)
+  joint motor_2 = revolute(stator[2].spin_axis, bell_2.spin_axis, same_way: true, at: 70 deg)
+  joint motor_3 = revolute(stator[0].spin_axis, bell_3.spin_axis, same_way: true, at: 15 deg)
+  joint motor_4 = revolute(stator[3].spin_axis, bell_4.spin_axis, same_way: true, at: 50 deg)
+  // Motors 1 and 4 turn clockwise from above, so they carry the mirrored prop.
+  use prop_1 = part("prop.part", mirror: xz)
+  use prop_2 = part("prop.part")
+  use prop_3 = part("prop.part")
+  use prop_4 = part("prop.part", mirror: xz)
+  joint prop_1_mount = fixed(bell_1.prop_seat, prop_1.seat, same_way: true)
+  joint prop_2_mount = fixed(bell_2.prop_seat, prop_2.seat, same_way: true)
+  joint prop_3_mount = fixed(bell_3.prop_seat, prop_3.seat, same_way: true)
+  joint prop_4_mount = fixed(bell_4.prop_seat, prop_4.seat, same_way: true)
+  use prop_nut = part("prop_nut.part", copies: 4)
+  joint prop_nut_1 = fixed(prop_1.nut_seat, prop_nut[0].seat, same_way: true)
+  joint prop_nut_2 = fixed(prop_2.nut_seat, prop_nut[1].seat, same_way: true)
+  joint prop_nut_3 = fixed(prop_3.nut_seat, prop_nut[2].seat, same_way: true)
+  joint prop_nut_4 = fixed(prop_4.nut_seat, prop_nut[3].seat, same_way: true)
+
+  // Battery. Undo the strap, and it lifts straight off.
+  use battery_pad = part("battery_pad.part")
+  use battery = part("battery.part")
+  use strap = part("strap.part")
+  frame pad_place = place(origin: [0, 0, 37 mm], z: [0, 0, 1], x: [1, 0, 0])
+  joint pad_mount = fixed(pad_place, battery_pad.seat, same_way: true)
+  joint battery_mount = fixed(battery_pad.battery_seat, battery.foot, same_way: true)
+  joint strap_mount = fixed(world, strap.o, same_way: true)
+
+  // Screws and nuts.
+  use arm_bolt = part("screw.part", length: 16 mm, copies: 4)
+  use top_screw = part("screw.part", length: 8 mm, copies: 4)
+  use front_screw = part("screw.part", length: 8 mm, copies: 2)
+  use front_low_screw = part("screw.part", length: 8 mm, copies: 2)
+  use rear_screw = part("screw.part", length: 8 mm, copies: 2)
+  use rear_low_screw = part("screw.part", length: 8 mm, copies: 2)
+  use stack_bolt = part("screw.part", length: 30 mm, copies: 4)
+  use motor_screw = part("screw.part", length: 9 mm, copies: 16)
+  use video_screw = part("small_screw.part", length: 5 mm, copies: 4)
+  joint arm_bolts = fixed(bottom_plate.arm_bolts, arm_bolt.seat)
+  joint top_screws = fixed(top_plate.arm_screws, top_screw.seat)
+  joint front_screws = fixed(top_plate.front_screws, front_screw.seat)
+  joint front_low_screws = fixed(mid_plate.front_under, front_low_screw.seat)
+  joint rear_screws = fixed(top_plate.rear_screws, rear_screw.seat)
+  joint rear_low_screws = fixed(mid_plate.rear_under, rear_low_screw.seat)
+  joint stack_bolts = fixed(bottom_plate.stack_bolts, stack_bolt.seat)
+  joint motor_screws = fixed(arm.motor_bolts, motor_screw.seat)
+  joint video_screws = fixed(mid_plate.video_under, video_screw.seat)
+  use stack_nut = part("nut.part", copies: 4)
+  joint stack_nuts = fixed(mid_plate.stack_seats, stack_nut.seat, same_way: true)
+  use lock_nut = part("nut.part", copies: 4)
+  joint lock_nuts = fixed(flight_controller.lock_places, lock_nut.seat, same_way: true)
+
+  // Screws in tapped holes overlap them by the thread's depth.
+  fit arm_threads = threaded(arm_bolt, standoff)
+  fit top_threads = threaded(top_screw, standoff)
+  fit front_threads = threaded(front_screw, front_standoff)
+  fit front_low_threads = threaded(front_low_screw, front_standoff)
+  fit rear_threads = threaded(rear_screw, rear_standoff)
+  fit rear_low_threads = threaded(rear_low_screw, rear_standoff)
+  fit motor_threads = threaded(motor_screw, stator)
+  fit video_threads = threaded(video_screw, video_tx)
+  fit camera_threads = threaded(camera_screw, camera)
+
+  // It should stay clear at every camera angle, and near the weight of real 5-inch builds.
+  check no_collisions(sweep: [camera_angle])
+  check mass < 700 g
+}

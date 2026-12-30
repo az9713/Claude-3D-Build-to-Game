@@ -1,0 +1,35 @@
+partdown 3
+part "Speed controller" {
+  material "FR4" (density: 1900 kg/m3)
+  // rough: 14 g for the board, plus 24 g for the motor and power wiring, which isn't drawn.
+  mass 38 g
+  color "#1f5a52"
+  bought
+  designation "4-in-1 ESC, 6S, 50 A, 30.5 x 30.5 mm M3"
+  param stack = 30.5 mm in 25..31 mm "Hole spacing"
+  param z0 = 12.4 mm in 10..16 mm "Height of its rubber feet"
+
+  sketch board_plan on xy(z0 + 2.2 mm) {
+    outline = rect(39 mm, 39 mm, corner: 4 mm) - repeat(circle(d: 3.4 mm), at: grid(center: [0, 0], count: [2, 2], step: [stack, stack]))
+  }
+  board = extrude(board_plan, 1.6 mm)
+  // Rubber grommets isolate the board from vibration.
+  sketch grommet_plan on xy(z0) { rings = repeat(circle(d: 6 mm) - circle(d: 3.4 mm), at: grid(center: [0, 0], count: [2, 2], step: [stack, stack])) }
+  grommets = extrude(grommet_plan, 6 mm)
+  color grommets "#e9b92a"
+  // Power transistors sit in four banks, one for each motor.
+  sketch fet_plan on board.bottom { chips = repeat(rect(3.4 mm, 3.4 mm, corner: 0.3 mm), at: mirrored([[8.4 mm, 4 mm], [12.6 mm, 4 mm], [16.8 mm, 4 mm], [8.4 mm, 8.4 mm], [12.6 mm, 8.4 mm], [16.8 mm, 8.4 mm]], across: both)) }
+  chips = extrude(fet_plan, 1 mm)
+  color chips "#3a3f46"
+  // An aluminum plate spreads their heat.
+  sketch sink_plan on board.top { outline = rect(33 mm, 18 mm, corner: 1 mm) }
+  sink = extrude(sink_plan, 1.8 mm)
+  sketch fin_plan on sink.top { fins = repeat(rect(31 mm, 0.9 mm), at: row(from: [0, -7 mm], to: [0, 7 mm], count: 8)) }
+  fins = cut(fin_plan, depth: 1 mm)
+  color sink "#b9bec4"
+  // Solder pads for the motor wires line both edges.
+  sketch pad_plan on board.top { pads = repeat(rect(2.4 mm, 2 mm), at: mirrored([[18.2 mm, 3 mm], [18.2 mm, 6 mm], [18.2 mm, 9 mm]], across: both)) }
+  pads = extrude(pad_plan, 0.2 mm)
+  color pads "#d9b45a"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

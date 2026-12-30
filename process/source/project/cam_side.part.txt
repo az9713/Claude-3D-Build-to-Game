@@ -1,0 +1,28 @@
+partdown 3
+part "Camera cage side" {
+  material "Carbon fiber" (density: 1550 kg/m3)
+  color "#2c3036"
+  made by cnc_router
+  or made by waterjet
+
+  param t = 2 mm in 1.5..3 mm "Thickness"
+  param inside = 9.8 mm in 9.6..11 mm "Middle to its inner face"
+  let pivot = [-52 mm, 22.5 mm]
+
+  // The nose reaches past the lens, so it should touch first in a crash.
+  sketch profile on yz(inside) {
+    shield = polygon([[-46 mm, 10 mm], [-46 mm, 35 mm], [-63.5 mm, 35 mm], [-70 mm, 29 mm], [-70 mm, 25 mm], [-60 mm, 10 mm]], corner: [0, 0, 3 mm, 3 mm, 4 mm, 0])
+    low_tab = rect(8 mm, 4 mm, center: [-53 mm, 10 mm])
+    high_tab = rect(8 mm, 4 mm, center: [-53 mm, 35 mm])
+    outline = shield + low_tab + high_tab
+  }
+  side = extrude(profile, t)
+  // The camera tilts on this screw.
+  pivot_hole = hole(side.right, at: pivot, d: 2.2 mm)
+  sketch window on side.right { opening = polygon([[-57 mm, 29.5 mm], [-65.5 mm, 28 mm], [-65 mm, 26 mm], [-58.5 mm, 16.5 mm]], corner: 1.5 mm) }
+  light_window = cut(window)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame tilt_axis = place(origin: [0, -52 mm, 22.5 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame screw_seat = axis(pivot_hole, at: side.right)
+}

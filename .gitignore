@@ -1,0 +1,16 @@
+# Private notes and video captions
+.ignore/
+# Downloaded and prepared scans (assets/get_nature.py and assets/make_nature.py make them)
+assets/nature/
+# Made by the build
+flight/build/
+__pycache__/
+unreal/Package/
+unreal/SiskinSim/Binaries/
+unreal/SiskinSim/Build/
+unreal/SiskinSim/DerivedDataCache/
+unreal/SiskinSim/Intermediate/
+unreal/SiskinSim/Saved/
+# Made by unreal/setup_content.py and unreal/setup_shore.py
+unreal/SiskinSim/Content/*
+!unreal/SiskinSim/Content/Tour/

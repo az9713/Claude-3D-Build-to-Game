@@ -1,0 +1,38 @@
+partdown 3
+part "Motor bell" {
+  material "7075-T6"
+  mass 17 g
+  color "#d3d7da"
+  bought
+  designation "2207 brushless motor, 1750 KV (bell half, M5 shaft)"
+
+  param d = 27.5 mm in 26..29 mm "Outside diameter"
+  param top_z = 19.5 mm in 18..22 mm "Height of the prop seat"
+
+  // The ring holds the magnets. The cap links it to the shaft.
+  sketch wall_plan on xz {
+    half = polygon([[0, 16 mm], [5.5 mm, 16 mm], [11.4 mm, 14.6 mm], [11.4 mm, 4.5 mm], [d / 2, 4.5 mm], [d / 2, 14.6 mm], [d / 2 - 1.6 mm, 16.6 mm], [7 mm, top_z - 0.6 mm], [6.5 mm, top_z], [0, top_z]])
+  }
+  bell = revolve(wall_plan, axis: y)
+  // Slanted windows pull air through the coils.
+  sketch window_plan on xy(top_z + 2 mm) {
+    band = (circle(r: 10.9 mm) - circle(r: 7.2 mm)) & polygon([[0, 0], [20 mm, -8.4 mm], [20 mm, 8.4 mm]])
+    windows = round(spin(band, count: 6), 0.9 mm)
+  }
+  windows = cut(window_plan, depth: 9 mm)
+  // Shallow bands on the ring show that it spins.
+  sketch line_plan on xz { lines = repeat(rect(1 mm, 0.8 mm, center: [d / 2, 0]), at: [[0, 6.4 mm], [0, 12.6 mm]]) }
+  lines = cut(line_plan, axis: y)
+  color lines "#e9b92a"
+  // Fourteen magnets line the ring.
+  sketch magnet_gap_plan on xy(14 mm) { gaps = spin(rect(1.2 mm, 0.7 mm, center: [11.6 mm, 0]), count: 14) }
+  magnet_gaps = cut(magnet_gap_plan, depth: 10 mm)
+  sketch shaft_plan on xy(1 mm) { outline = circle(d: 4 mm) }
+  shaft = extrude(shaft_plan, 16 mm)
+  sketch stud_plan on xy(top_z - 1 mm) { outline = circle(d: 5 mm) }
+  stud = extrude(stud_plan, 14.5 mm)
+  stud_tip = chamfer(edges(stud.end, stud.sides), 0.6 mm)
+
+  frame spin_axis = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame prop_seat = place(origin: [0, 0, top_z], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Siskin 5: development journey of an FPV drone simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="How an FPV drone simulator was made in two days with Claude 3D Builds, Blender, C++ and Unreal Engine 5.9: decisions, faults, fixes, measurements and costs.">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:#0f172a;color:#cbd5e1;font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.12;color:#e2e8f0;margin:0 0 14px;text-wrap:balance}
+h2{font-size:27px;line-height:1.25;color:#e2e8f0;margin:56px 0 12px;padding-top:20px;border-top:1px solid #334155}
+h3{font-size:20px;color:#e2e8f0;margin:30px 0 8px}
+p{margin:0 0 16px}
+a{color:#2dd4bf}a:focus-visible{outline:2px solid #fb923c;outline-offset:3px}
+strong{color:#e2e8f0}
+code{background:#1e293b;border-radius:4px;padding:1px 5px;font-size:.88em;color:#e2e8f0;overflow-wrap:anywhere}
+.lead{font-size:20px;color:#e2e8f0}
+.meta{color:#94a3b8;font-size:15px}
+nav{background:#1e293b;border-radius:10px;padding:16px 20px;margin:28px 0}
+nav ol{margin:0;padding-left:22px;columns:2;column-gap:36px}nav li{break-inside:avoid;margin:3px 0}
+figure{margin:26px 0}figure img,figure video{width:100%;height:auto;display:block;border-radius:10px}
+figcaption{color:#94a3b8;font-size:14.5px;margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two figure{margin:0 0 10px}
+.wide{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.45}
+th{text-align:left;color:#e2e8f0;border-bottom:1px solid #334155;padding:8px 12px 8px 0;vertical-align:bottom}
+td{border-bottom:1px solid #1e293b;padding:8px 12px 8px 0;vertical-align:top}
+blockquote{margin:18px 0;padding:14px 18px;background:#1e293b;border-radius:10px;color:#e2e8f0}
+ul,ol{padding-left:24px;margin:0 0 16px}li{margin:5px 0}
+@media(max-width:640px){nav ol{columns:1}.two{grid-template-columns:1fr}main{padding-top:24px}}
+</style>
+</head>
+<body>
+<main>
+<h1>One drone model for the picture and for the physics</h1>
+<p class="lead">This is the development journey of Siskin 5, an FPV drone simulator in Unreal Engine 5.9. Claude designed the drone as a CAD model, and the same file gives the game its shape, its mass and its balance.</p>
+<p class="meta">December 28 to 29, 2026 · <a href="https://github.com/az9713/siskin-fpv-simulator">Code and download</a> · <a href="map-plan.html">Map plan</a> · Inspired by <a href="https://www.youtube.com/watch?v=CO84menYJfw">“GPT-Ada | Building an FPV Drone Flight Simulator” by fal</a></p>
+
+<figure><video controls preload="metadata" playsinline poster="img/menu.jpg" width="1280" height="720" src="tour.mp4"></video><figcaption>The game: the menu, then the automatic tour. 55 seconds, no sound. The camera changes between the drone and a place behind it.</figcaption></figure>
+
+<nav aria-label="Contents"><ol>
+<li><a href="#brief">The request</a></li>
+<li><a href="#start">The start</a></li>
+<li><a href="#decisions">Design decisions</a></li>
+<li><a href="#drone">The drone</a></li>
+<li><a href="#physics">The core problem: physics from CAD</a></li>
+<li><a href="#unreal">Into Unreal</a></li>
+<li><a href="#map">A real place</a></li>
+<li><a href="#play">Menu, tour and speed</a></li>
+<li><a href="#download">The Windows download</a></li>
+<li><a href="#wrong">What went wrong</a></li>
+<li><a href="#tools">Tools, agents and cost</a></li>
+<li><a href="#checks">What was checked</a></li>
+<li><a href="#now">Where things stand</a></li>
+</ol></nav>
+
+<h2 id="brief">1. The request</h2>
+<p>The project started with a video. On December 28, 2026, fal published “GPT-Ada | Building an FPV Drone Flight Simulator”. In it, GPT-Ada models 24 parts with Blender code, by the count on the slide, and builds a playable Unreal scene. The video does not compare the drone with a real one. A <a href="https://az9713.github.io/ai-deep-dives/2026-12/2026-12-28/gpt-ada-fpv-drone-simulator-fal.html">detailed article about the video</a> came first. Then came this request:</p>
+<blockquote>“can you use Claude 3D build to construct our own FPV drone and then create a FPV drone simulator in Unreal Engine ? do we need Blender ? three.js ? C++ render/shader ?”</blockquote>
+<p>The next messages set the limits: “for simulator for now but should be as realistic as possible”, “we need a map too as in video”, and “i dont have any xbox gadget. so it is keyboard and phone”.</p>
+<p>This gave the project its question. Claude 3D Builds is a CAD tool for physical objects. Most game models are only surfaces. A CAD model also knows its real sizes, materials and mass. Can one model supply both the picture and the flight physics?</p>
+<p>This page covers the full project. The first stages are written from the notes and the design log that were kept during the work. The last stages are written from the session itself.</p>
+
+<h2 id="start">2. The start</h2>
+<p>The computer was a Windows 11 laptop with 32 GB of memory and an NVIDIA graphics card with 4 GB. Epic recommends 8 GB or more of graphics memory for Unreal 5.9. The 4 GB limit influenced almost every later choice.</p>
+<p>Blender 5.3, Node and the Visual Studio C++ tools were ready. Unreal was not found at first, because Claude looked only in <code>C:\Program Files\Epic Games</code>. It was in the user's own folder. No game controller was available.</p>
+<p>The first plan was wrong in two places. Claude did not recognize the name “Claude 3D build” and planned to model the drone in Blender. The user sent a screenshot: “its one of your own”. Claude also called the foliage shader optional and put it last. The user pointed out that the video's host talks about that shader for the foliage, so it moved to the same step as the trees.</p>
+<p>Claude also recorded nothing until the user asked for a record. The first notes were then written afterwards. From that point, all decisions and faults were recorded at the time they happened.</p>
+
+<h2 id="decisions">3. Design decisions</h2>
+<div class="wide"><table>
+<tr><th>Decision</th><th>Reason</th><th>What was rejected</th></tr>
+<tr><td>3D Builds designs the drone</td><td>Real sizes, materials and masses, and separate moving parts</td><td>Modeling in Blender, as in the video</td></tr>
+<tr><td>Blender only converts</td><td>3D Builds writes STEP, JSON and STL. Its help lists no FBX, glTF or OBJ</td><td>Unreal's own CAD import, not tried</td></tr>
+<tr><td>Flight physics in C++, in one file without Unreal types</td><td>It can be tested in seconds outside the game, at a fixed time step</td><td>Unreal's own physics</td></tr>
+<tr><td>No three.js</td><td>It does the same job as Unreal, in a browser</td><td>A browser version</td></tr>
+<tr><td>Keyboard first, iPhone touch sticks second</td><td>No controller was available</td><td>A controller-only design</td></tr>
+<tr><td>Height hold is on at the start</td><td>A key is only on or off, so exact throttle by keyboard is difficult</td><td>Full manual throttle at the start. Key H still gives it</td></tr>
+<tr><td>Free scanned models for nature</td><td>Real shapes and textures, license CC0, no cost</td><td>Simple modeled trees, which looked like a “block world”</td></tr>
+<tr><td>No rented computers</td><td>The limit is the graphics card of the player. A rented one does not change that. A TPU does not draw 3D pictures</td><td>Runpod and Colab, both offered by the user</td></tr>
+</table></div>
+<p>Work that was deliberately not done until now: the display for the pilot, crashes with damage, sounds, and a workbench menu for batteries and propellers. The workbench needs measured thrust data for each battery and propeller, and the design does not have it.</p>
+
+<h2 id="drone">4. The drone: 97 parts, 642 grams</h2>
+<p>A background agent made the design in about 29 minutes with 49 tool calls. It started from loads, not from shapes: nine loads were written down first. They gave rules such as “an arm must swap without taking the electronics out”.</p>
+<figure><img src="img/drone.jpg" alt="The Siskin 5 drone: dark carbon frame, teal propellers, dark battery with a yellow strap" width="1280" height="720"><figcaption>The finished design in 3D Builds. Distance from motor 1 to motor 2: 160 mm. Propellers: 129.5 mm.</figcaption></figure>
+<p>Three builds failed before the first clean one. The carbon had no density in the tool, so nine parts had no mass. One camera plate appeared at the tail, because the mirror had turned its axis by 180 degrees. Four lock nuts fell into the inside of the arms.</p>
+<p>The motion test then found one more fault. The camera cut 0.7 mm into the top plate when it tilted beyond 38 degrees. A small window in the plate corrected this.</p>
+<h3>The strength tests</h3>
+<div class="wide"><table>
+<tr><th>Test on one arm</th><th>Load</th><th>Needed</th><th>Result (estimate)</th></tr>
+<tr><td>Full throttle</td><td>15 N up, 0.2 N m twist</td><td>factor 3</td><td>factor 24.4</td></tr>
+<tr><td>Hard flat landing</td><td>250 N</td><td>factor 1.5</td><td>factor 1.53</td></tr>
+<tr><td>Hit a gate</td><td>1500 N sideways</td><td>factor 1</td><td>Not met: factor 0.634. The arm breaks near 950 N</td></tr>
+</table></div>
+<p>The first run gave false safety: factors of 51.5 and 3.4. The force was spread over the whole arm instead of the motor screws. The arm did not become thicker after the failed gate test. It is meant to be the inexpensive part that breaks.</p>
+<h3>A second look found what the tests did not</h3>
+<p>A separate reviewer with no part in the design looked for hazards. It found five faults that no strength test covered. The most important one: the battery plug has no stop, can slide toward a metal case about 7 mm away, and can cause a short circuit and a fire. The faults do not affect the game.</p>
+<p><strong>Do not build the real drone from these files.</strong> The five faults are listed in <code>JOURNEY-NOTES.md</code>, and none is corrected.</p>
+
+<h2 id="physics">5. The core problem: physics from CAD</h2>
+<p>In most games, a developer types in a weight and changes it until the flight feels right. Here the numbers come from the design. The CAD tool gives masses, but no balance point and no resistance to rotation. A script calculated those from the meshes: 642 g, with the center of gravity 4 mm behind the center of the motors.</p>
+<p>That 4 mm is visible in the flight. The rear motors must turn about 5 percent faster than the front motors to keep the drone level. Nobody typed that in.</p>
+<div class="wide"><table>
+<tr><th>Check</th><th>Calculated</th><th>In the flight model</th></tr>
+<tr><td>Hover, front motors</td><td>9,068 rpm</td><td>9,068 rpm</td></tr>
+<tr><td>Hover, rear motors</td><td>9,535 rpm</td><td>9,536 rpm</td></tr>
+<tr><td>Fall for 2 s without air</td><td>19.613 m</td><td>19.613 m</td></tr>
+<tr><td>Full stick in acro mode</td><td>670 deg/s</td><td>669 to 672 deg/s</td></tr>
+<tr><td>Same 10 s flight at 30, 60 and 120 frames per second</td><td>same</td><td>identical</td></tr>
+</table></div>
+<p>The design cannot supply everything. Motor thrust comes from a published test of a similar motor and propeller, not the exact pair. Hover is below the lowest measured point, so that value extends the curve. Air drag, battery voltage drop and the controller settings are estimates. They are marked as estimates in <code>flight/SiskinFlight.h</code>.</p>
+<p>The first run failed 4 tests. Two were real faults: roll and pitch went 18 to 20 percent past the commanded speed. The other two were wrong tests. To check the tests themselves, eight faults were put into copies of the model, one at a time. The tests noticed all eight.</p>
+
+<h2 id="unreal">6. Into Unreal</h2>
+<p>A second agent built the first Unreal project in 72 minutes with 84 tool calls. The result was a flat field with four gates. The propeller radius in the game measured 6.4773 cm, against 6.475 cm in the design. Hover needed 22.48 percent throttle, against 22.5 percent in the model.</p>
+<div class="two">
+<figure><img src="img/field.jpg" alt="The flat test field with yellow gates, seen from the drone's camera" width="1280" height="720"><figcaption>The test field. It is still in the game.</figcaption></figure>
+<figure><img src="img/phone.jpg" alt="The iPhone page with two touch sticks and four buttons" width="1311" height="603"><figcaption>The touch sticks for the iPhone.</figcaption></figure>
+</div>
+<p>An automatic test flight presses the keys, measures the flight and compares it with limits. It ends at the same place at 30, 60 and 120 frames per second, within 0.0002 mm. This test ran again after every later change.</p>
+<p>The phone page talks to a small Node program, and that program talks to the game. If the link is lost for 0.5 s, the drone levels itself and holds its height. The page was tested in Safari's engine on the computer. It was not tested on a real iPhone.</p>
+
+<h2 id="map">7. A real place</h2>
+<p>The user wanted “"stunning" FPV”, different views, and “something unexpected”. The answer was a route named “Day into Night”: a cabin, a lake, a forest, a ridge, and a cave behind a waterfall where day changes to night. The <a href="map-plan.html">map plan</a> shows the 1,028 m route with its 12 gates.</p>
+<p>The plan was calculated before anything was built. The first version needed the drone to lean 54 to 59 degrees in the forest, and its limit is 60 degrees. The gates moved, and the value fell to between 41 and 43 degrees.</p>
+<p>Then the user asked for only one part first: “First build only the lake shore and the start of the forest, as realistic as possible with free scanned models. Show me the result before you build the rest.”</p>
+<figure><img src="img/forest.jpg" alt="A path between tall firs with ferns and long shadows, seen from the drone" width="1280" height="720"><figcaption>The start of the forest. The trees are scans of real firs.</figcaption></figure>
+<p>The trees, rocks, logs and ground come from Poly Haven. The mountains use real heights from the area around Grand Teton. 33,963 scanned objects are on the map.</p>
+<h3>From 18 frames per second to 73</h3>
+<p>The first forest ran at 18 frames per second. Tree shadows took 39.4 of the 54.3 ms for each frame. Unreal's virtual shadow maps keep the shadow of things that do not move. The time fell to 0.7 ms, and a flight along the route reached 73 frames per second on average. The price: the trees do not move in the wind, because moving trees need new shadows in each frame.</p>
+<h3>The black lake</h3>
+<p>The user's answer to the first pictures was “realistic enough for now”, with a request to correct the sky and the shore edge. Both had causes that were not visible in the picture:</p>
+<ul>
+<li><strong>White sky near the sun.</strong> The light glow and the near fog were tested first, and neither was the cause. The distance fog covered the sky ball, which is 18 km away. The fog now stops at 15 km.</li>
+<li><strong>Hard black shore line.</strong> The water material had no opacity value. Unreal then used 1, which is a closed black surface. The lake bed had never been visible.</li>
+</ul>
+<p>The correction of the water showed a new fault: a 5 m step in the lake bed around the island. It had always been there, under the black surface.</p>
+<figure><img src="img/shore.jpg" alt="Clear shallow water over stones at the shore of the lake" width="1280" height="720"><figcaption>The shore after the correction. The stones under the water are visible.</figcaption></figure>
+
+<h2 id="play">8. Menu, tour and speed</h2>
+<p>The next requests came from playing. The first one was “does Esc work ? i want to release the scene”. It did not: Unreal held the mouse and no key released it. Later messages asked for a menu, “a automatic flying tour (endless)”, “a speed control: faster, slower”, and a state “in which Esc =&gt; no menu but i am outside the game so that i can work in other windows”.</p>
+<div class="two">
+<figure><img src="img/menu.jpg" alt="The game menu with nine rows and the key list beside them" width="1280" height="720"><figcaption>The menu. The flight stands still while it is open.</figcaption></figure>
+<figure><img src="img/chase.jpg" alt="The drone from behind during the automatic tour" width="1280" height="720"><figcaption>The automatic tour with the camera behind the drone.</figcaption></figure>
+</div>
+<p>Esc now has three states in turn: the menu, a free mouse while the game continues, and back in the game.</p>
+<p>The tour is a fixed path, not a program that moves the sticks. A fixed path can be checked completely before the flight. The lean of the drone is calculated from gravity, air drag and the acceleration on the path.</p>
+<p>The route was the difficult part. Only the first part of the map exists, so the planned loop does not close. A search program found a way back between the trees to the lake. The first path had a turn of almost 180 degrees, with an acceleration of 46 m/s². A search over 45 turning places found a wider one, and the greatest acceleration is now 4.9 m/s². One lap is 638 m and takes 73 s. The nearest tree trunk is 1.63 m away, measured to its middle.</p>
+
+<h2 id="download">9. The Windows download</h2>
+<p>Until this point, the game ran only inside the Unreal editor on the development computer. A reader of the project page could not play it. A browser version was not possible without a rented server, so the answer was a normal Windows program: download, extract, double-click.</p>
+<p>The first attempt stopped after 7 seconds. A small linker setting, added to keep folder names of the development computer out of the program, was refused:</p>
+<blockquote><code>SiskinSim modifies the values of properties: [ AdditionalLinkerArguments: /PDBALTPATH:%_PDB% != null ]. This is not allowed, as SiskinSim has build products in common with UnrealGame.</code></blockquote>
+<p>One more setting, <code>bOverrideBuildEnvironment = true</code>, corrected this. The next attempt was successful after 9 minutes and 36 seconds. But a successful build is not a working game.</p>
+<div class="two">
+<figure><img src="img/dark.jpg" alt="The first download: the forest and the lake are almost black in the shade" width="1280" height="720"><figcaption>The first download. All shade is black.</figcaption></figure>
+<figure><img src="img/light.jpg" alt="The corrected download: the same lake with green trees and clear light" width="1280" height="720"><figcaption>The corrected download.</figcaption></figure>
+</div>
+<p>The build reported no error, and the pictures showed a black start and black shade. The probable cause: Unreal takes a picture of the sky when the map opens, and uses it for all soft light. In the Windows program, the surface of the sky was not ready at that time, so the picture was black. The game now takes the picture again each second, until 5 seconds after the last surface is ready. In the next test, the light was correct.</p>
+<p>The program was also searched for personal details, because it is public. Unreal itself had written the installation folder, with the Windows user name, into the program at two places. The script <code>unreal/make_zip.py</code> replaces the name before it makes the ZIP. The packed game files were extracted and searched too.</p>
+
+<h2 id="wrong">10. What went wrong, and what it teaches</h2>
+<ol>
+<li><strong>A check in the wrong place.</strong> A contact check in the Unreal editor failed on a map that was correct in the game. The check moved into the running game. Lesson: test in the program that the player uses.</li>
+<li><strong>The sky blocked the drone.</strong> After the map was saved, the sky ball and the mountains stopped the drone everywhere. The contact setting was lost in the map file. A named contact profile stays.</li>
+<li><strong>Gray trees and black ground.</strong> The tree materials needed a mark for Unreal's “Voxels”. The ground and the lake were too large for one type of shadow, so it is off for these two.</li>
+<li><strong>A side effect on another program.</strong> A Blender script with an empty start made Blender remove the unpacked libraries of an unrelated add-on. Blender put them back at its next normal start, and all 49 packages were checked. The scripts now ask for an empty settings folder first.</li>
+<li><strong>A kick at takeoff.</strong> With arrow keys held on the ground, the drone jumped to 6.8 degrees of lean. The motors now stop on the ground at low throttle.</li>
+<li><strong>“Video memory has been exhausted.”</strong> The message showed 48 to 124 MB too much. At first, the new menu seemed to be the cause. Three loads of the map used 3,767, 3,766 and 3,792 MiB, so the menu does not add memory. Another program used the graphics card at the same time.</li>
+<li><strong>A test in a window that the user was using.</strong> The game window belonged to the test, but the user started to fly in it. The test program then closed it. Later picture tests ran without a visible window where possible.</li>
+<li><strong>Known failures in the test.</strong> The test flight expects the flat field. On the lake map, 5 of its checks fail, because the start has another height and direction. These failures are known, but they make the lake result harder to read.</li>
+</ol>
+
+<h2 id="tools">11. Tools, agents and cost</h2>
+<div class="wide"><table>
+<tr><th>Tool</th><th>What it did</th></tr>
+<tr><td>Claude Code</td><td>All planning, code, scripts and tests</td></tr>
+<tr><td>Claude 3D Builds</td><td>The drone: shape, masses, motion and strength estimates</td></tr>
+<tr><td>Blender 5.3, without a window</td><td>Conversion of the drone to FBX, preparation of the scans</td></tr>
+<tr><td>C++</td><td>Flight model, game, automatic test flight</td></tr>
+<tr><td>Unreal Engine 5.9</td><td>Picture, contact, menus. The maps are made by Python scripts, not by hand</td></tr>
+<tr><td>Python</td><td>Map layout, tour path, mass calculation</td></tr>
+<tr><td>Node</td><td>Link between the phone and the game</td></tr>
+</table></div>
+<p>Separate agents designed the drone, reviewed it for hazards, and built the first Unreal project. The main session did the other work. The user approved the route, the map plan and each result, installed Unreal, and flew the game.</p>
+<p>Cost for services and models: $0. The Claude subscription is not included. ElevenLabs, Runpod and Colab were offered and not used.</p>
+<p>The strongest limit was graphics memory. The lake map brings the whole computer to between 2.9 and 3.8 GB of the 4 GB, depending on the other programs.</p>
+
+<h2 id="checks">12. What was checked, and what was not</h2>
+<h3>Checked</h3>
+<ul>
+<li>The test flight on the test field passed at 30, 60 and 120 frames per second, with the same end position as before the menu and the tour existed.</li>
+<li>In one full tour lap on each map, a box as large as the drone touched nothing.</li>
+<li>The Windows download was extracted from its ZIP into a new folder and started there. Menu, tour, speed keys, camera change, map change, free mouse, own flight and quit worked, by key and mouse messages to the window and by pictures.</li>
+<li>Frame rate on the lake map at 1280 x 720: 51 to 73 frames per second in different runs, in the editor version.</li>
+</ul>
+<h3>Not checked</h3>
+<ul>
+<li>The download on a second computer, or with a graphics card that is not from NVIDIA.</li>
+<li>The touch sticks on a real iPhone, and the delay over Wi-Fi.</li>
+<li>The build from the published code on a clean computer.</li>
+<li>How the flight feels to an experienced FPV pilot.</li>
+</ul>
+
+<h2 id="now">13. Where things stand</h2>
+<p>The lake shore and the start of the forest are finished. Gates 4 to 6 of the 12 exist. The game has a menu, a tour, a speed control, two cameras and two flight modes.</p>
+<p>Not finished, with the reason:</p>
+<ul>
+<li><strong>The rest of the map</strong> (cabin, ridge, waterfalls, cave, night). The user wanted to see the first part before the rest. Graphics memory must be measured after each new part.</li>
+<li><strong>The dive from the ridge.</strong> It needs 5.4 m/s downward, and height hold gives 2 m/s.</li>
+<li><strong>Water and wind.</strong> The water does not move around the drone, and the drone lands on it as on a floor. The trees stand still.</li>
+<li><strong>Gates 5 and 6</strong> have no marks. They are pairs of trunks beside the path.</li>
+<li><strong>Sounds.</strong> None exist yet.</li>
+<li><strong>Crashes.</strong> A hit is detected, but nothing breaks. The estimated 950 N for one arm could decide when it breaks.</li>
+</ul>
+<p>The answer to the first question is yes, with a limit. One CAD model now supplies the shape, the mass and the balance of the drone in the game. The motors and the air still need measured data from other sources.</p>
+<p class="meta">Full raw notes: <a href="https://github.com/az9713/siskin-fpv-simulator/blob/main/JOURNEY-NOTES.md">JOURNEY-NOTES.md</a>. Design steps of the drone: <a href="https://github.com/az9713/siskin-fpv-simulator/blob/main/process/design-log.md">design-log.md</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+partdown 3
+part "Battery plug" {
+  material "Nylon PA66" (density: 1140 kg/m3)
+  // rough: 7 g for the plug, plus 13 g for the filter capacitor and power lead, which aren't drawn.
+  mass 20 g
+  color "#e6c23a"
+  bought
+  designation "XT60 male connector"
+  sketch shell_plan on xz(-58.5 mm) { outline = polygon([[-4.05 mm, 11.6 mm], [4.05 mm, 11.6 mm], [4.05 mm, 25 mm], [1.6 mm, 27.6 mm], [-1.6 mm, 27.6 mm], [-4.05 mm, 25 mm]], corner: 0.5 mm) }
+  shell = extrude(shell_plan, 15.5 mm, down: true)
+  sketch mouth_plan on shell.back { outline = polygon([[-3.1 mm, 12.5 mm], [3.1 mm, 12.5 mm], [3.1 mm, 24.6 mm], [1.2 mm, 26.7 mm], [-1.2 mm, 26.7 mm], [-3.1 mm, 24.6 mm]]) }
+  mouth = cut(mouth_plan, depth: 9 mm)
+  sketch pin_plan on mouth.floor { pins = repeat(circle(d: 3.5 mm), at: [[0, 15.8 mm], [0, 23 mm]]) }
+  pins = extrude(pin_plan, 8 mm)
+  color pins "#d9b45a"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

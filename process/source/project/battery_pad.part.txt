@@ -1,0 +1,13 @@
+partdown 3
+part "Battery pad" {
+  material "Silicone foam" (density: 450 kg/m3)
+  color "#58c4b8"
+  made by cut
+  or made by laser
+  param t = 3 mm in 2.5..5 mm "Thickness"
+  // It is thicker than the screw heads beside it, which should keep them off the pack.
+  sketch plan on xy { outline = rect(33 mm, 66 mm, corner: 4 mm) - repeat(slot(from: [-9 mm, 0], to: [9 mm, 0], width: 3 mm), at: row(from: [0, -26 mm], to: [0, 26 mm], count: 7)) }
+  pad = extrude(plan, t)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame battery_seat = place(origin: [0, 0, t], z: [0, 0, 1], x: [1, 0, 0])
+}

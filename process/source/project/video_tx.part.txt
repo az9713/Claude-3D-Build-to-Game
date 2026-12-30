@@ -1,0 +1,25 @@
+partdown 3
+part "Video transmitter" {
+  material "6061-T6"
+  mass 21 g
+  color "#aeb4ba"
+  bought
+  designation "Digital FPV video transmitter, 20 x 20 mm M2"
+  param z0 = 10 mm in 5..14 mm "Height of its feet"
+  param w = 29 mm in 25..33 mm "Width"
+  let c = 37 mm
+
+  sketch feet_plan on xy(z0) { feet = repeat(circle(d: 4.4 mm), at: grid(center: [0, c], count: [2, 2], step: [20 mm, 20 mm])) }
+  feet = extrude(feet_plan, 3 mm)
+  sketch box_plan on xy(z0 + 2.5 mm) { outline = rect(w, w, center: [0, c], corner: 2.5 mm) }
+  box = extrude(box_plan, 11 mm)
+  // Fins cool the case in the air flowing back from the props.
+  sketch fin_plan on box.top { slots = repeat(rect(1.6 mm, w + 2 mm, center: [0, c]), at: row(from: [-10.5 mm, 0], to: [10.5 mm, 0], count: 7)) }
+  fins = cut(fin_plan, depth: 4 mm)
+  screws = hole(feet.bottom, at: [[-10 mm, -c - 10 mm], [10 mm, -c - 10 mm], [-10 mm, -c + 10 mm], [10 mm, -c + 10 mm]], thread: "M2", depth: 5 mm)
+  // Antenna plugs face the tail.
+  sketch plug_plan on box.back { plugs = repeat(circle(d: 3 mm), at: [[-5 mm, z0 + 6 mm], [5 mm, z0 + 6 mm]]) }
+  plugs = extrude(plug_plan, 1.4 mm)
+  color plugs "#d9b45a"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

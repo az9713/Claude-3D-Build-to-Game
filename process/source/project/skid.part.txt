@@ -1,0 +1,26 @@
+partdown 3
+part "Arm bumper" {
+  material "TPU"
+  color "#e9b92a"
+  made by print(walls: 3, infill: 40)
+  or made by injection_mold
+
+  param pad_d = 27 mm in 26..30 mm "Arm end diameter"
+  param wall = 2.2 mm in 1.6..3 mm "Rim thickness"
+  param h = 5 mm in 4..8 mm "Foot height"
+  let grip = 0.05 mm
+
+  // A soft foot under the motor, which takes the landings.
+  sketch foot_plan on xy { outline = circle(d: pad_d + 2 * wall) }
+  foot = extrude(foot_plan, h, down: true, draft: 12 deg)
+  // The rim wraps past the widest point of the arm end, so it holds on.
+  sketch rim_plan on xy {
+    band = circle(d: pad_d + 2 * wall) - circle(d: pad_d + 2 * grip)
+    outline = band - rect(30 mm, 60 mm, center: [-20.5 mm, 0])
+  }
+  rim = extrude(rim_plan, 5 mm)
+  // Full openings reach the motor screws, and keep their heads off the ground.
+  screw_access = hole(foot.end, at: ring(center: [0, 0], d: 16 mm, count: 4, start: 45 deg), d: 6.6 mm)
+  vent = hole(foot.end, at: [0, 0], d: 7.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

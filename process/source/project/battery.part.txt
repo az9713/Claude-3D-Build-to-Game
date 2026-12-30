@@ -1,0 +1,40 @@
+partdown 3
+part "Battery" {
+  material "Lithium polymer pack" (density: 1950 kg/m3)
+  mass 205 g
+  color "#33475b"
+  bought
+  designation "6S 1200 mAh 100C LiPo, 74 x 36 x 46 mm, XT60"
+  param l = 74 mm in 65..85 mm "Length"
+  param w = 36 mm in 32..36 mm "Width"
+  param h = 46 mm in 38..55 mm "Height"
+  param cells: count = 6 in 4..6 "Cells"
+
+  sketch plan on xy { outline = rect(w, l, corner: 3 mm) }
+  pack = extrude(plan, h)
+  pack_edges = fillet(edges(pack.top + pack.bottom, pack.sides), 2.2 mm)
+  // The six cells show through the shrink wrap at both ends.
+  sketch seam_plan on yz { seams = repeat(rect(9 mm, 0.7 mm), at: row(from: [l / 2, h / cells], to: [l / 2, h - h / cells], count: cells - 1)) }
+  seams = cut(seam_plan, depth: w + 2 mm, both: true)
+  other_seams = mirror(seams, across: xz)
+  // A label wraps the middle of each side.
+  sketch label_r on pack.right { panel = rect(46 mm, 30 mm, center: [0, h / 2], corner: 2 mm) }
+  label_right = cut(label_r, depth: 0.2 mm)
+  color label_right.floor "#e9b92a"
+  sketch words_r on label_right.floor { big = text("1200", height: 11 mm, font: bold, at: [0, h / 2 - 1 mm], align: center)
+    small = text("6S 22.2 V 100C", height: 4 mm, font: bold, at: [0, h / 2 - 9.5 mm], align: center) }
+  words_right = extrude(words_r, 0.2 mm)
+  color words_right "#22303d"
+  sketch label_l on pack.left { panel = rect(46 mm, 30 mm, center: [0, h / 2], corner: 2 mm) }
+  label_left = cut(label_l, depth: 0.2 mm)
+  color label_left.floor "#e9b92a"
+  sketch words_l on label_left.floor { big = text("1200", height: 11 mm, font: bold, at: [0, h / 2 - 1 mm], align: center)
+    small = text("6S 22.2 V 100C", height: 4 mm, font: bold, at: [0, h / 2 - 9.5 mm], align: center) }
+  words_left = extrude(words_l, 0.2 mm)
+  color words_left "#22303d"
+  // The leads leave from the tail end.
+  sketch boot_plan on xz(-l / 2 + 1 mm) { outline = rect(17 mm, 8 mm, center: [0, h - 9 mm], corner: 3 mm) }
+  boot = extrude(boot_plan, 5 mm, down: true)
+  color boot "#c9503c"
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

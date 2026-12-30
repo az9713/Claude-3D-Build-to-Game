@@ -1,0 +1,39 @@
+partdown 3
+part "Motor stator" {
+  material "6061-T6"
+  mass 16 g
+  color "#b9bec4"
+  bought
+  designation "2207 brushless motor, 1750 KV, 16 x 16 mm M3 mount (stator half)"
+
+  param stator_d = 22 mm in 20..23 mm "Stator diameter"
+  param stator_h = 7 mm in 5..9 mm "Stator height"
+  let z1 = 5.5 mm
+
+  // Four lugs take the mounting screws. The gaps let air in.
+  sketch foot_plan on xy {
+    hub = circle(d: 11 mm)
+    lug = slot(from: [0, 0], to: [8 mm, 0], width: 6.4 mm)
+    outline = round(hub + turn(spin(lug, count: 4), 45 deg), 1.5 mm)
+  }
+  foot = extrude(foot_plan, 3.5 mm)
+  screw_holes = hole(foot.bottom, at: ring(center: [0, 0], d: 16 mm, count: 4, start: 45 deg), thread: "M3")
+  sketch tube_plan on xy { outline = circle(d: 8.6 mm) }
+  tube = extrude(tube_plan, 14.2 mm)
+  // Twelve steel teeth carry the coils.
+  sketch core_plan on xy(z1) {
+    ring_in = circle(d: 11 mm)
+    tooth = rect(6 mm, 2 mm, center: [7.5 mm, 0])
+    shoe = (circle(d: stator_d) - circle(d: stator_d - 2.2 mm)) & polygon([[0, 0], [20 mm, -4.6 mm], [20 mm, 4.6 mm]])
+    outline = ring_in + spin(tooth, count: 12) + spin(shoe, count: 12)
+  }
+  core = extrude(core_plan, stator_h)
+  color core "#6f757c"
+  sketch coil_plan on xy(z1 - 1 mm) { coils = spin(rect(3.6 mm, 3 mm, center: [7.9 mm, 0], corner: 0.8 mm), count: 12) }
+  coils = extrude(coil_plan, stator_h + 2 mm)
+  color coils "#c8743a"
+  bore = hole(tube.top, at: [0, 0], d: 4.4 mm)
+
+  frame foot_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame spin_axis = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

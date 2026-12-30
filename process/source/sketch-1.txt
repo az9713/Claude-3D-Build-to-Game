@@ -1,0 +1,27 @@
+part frame
+link z 8 13 0,0,34 80,-80,24 mirror x
+link z 8 13 0,0,34 80,80,24 mirror x
+plate z 13 15 -20,-62 20,-62 24,-30 20,0 24,30 20,62 -20,62 -24,30 -20,0 -24,-30 round 4
+plate z 41 43 -18,-60 18,-60 22,-20 16,10 20,66 -20,66 -16,10 -22,-20 round 4
+rod 16 -30 15 16 -30 41 5 mirror x
+rod 17 20 15 17 20 41 5 mirror x
+rod 16 60 15 16 60 41 5 mirror x
+part cage
+plate x 14 17 -78,14 -50,14 -44,43 -60,46 -76,38 round 4 mirror x
+part camera
+box -9.5 -70 20 9.5 -50 39 round 2
+rod 0 -78 30 0 -68 30 14
+part battery
+box -19 -36 45 19 40 82 round 4
+part motors
+lathe z 80 -80 13 14,0 14,3 11,4 14,6 14,18 9,20 mirror x
+lathe z 80 80 13 14,0 14,3 11,4 14,6 14,18 9,20 mirror x
+part props
+lathe z 80 -80 33 6.5,0 6.5,7 mirror x
+lathe z 80 80 33 6.5,0 6.5,7 mirror x
+box 82 -86 36 144 -74 37.5 round 5 ring 3 z 80 -80 0 mirror x
+box 82 74 36 144 86 37.5 round 5 ring 3 z 80 80 0 mirror x
+part antennas
+rod 8 62 30 26 92 74 3 mirror x
+rod 26 92 74 29 97 82 8 mirror x
+doing all Sketching the drone

@@ -1,0 +1,11 @@
+partdown 3
+part "M3 nut" {
+  material "Steel" (density: 7850 kg/m3)
+  color "#8f969d"
+  bought
+  designation "ISO 4032 M3 nut"
+  sketch plan on xy { outline = ngon(6, across: 5.5 mm) }
+  body = extrude(plan, 2.4 mm)
+  bore = hole(body.top, at: [0, 0], d: 3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
