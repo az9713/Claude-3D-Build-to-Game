@@ -10,7 +10,7 @@ The video shows the menu, then the automatic tour (33 seconds, no sound). If it 
 
 This project was inspired by the video **["GPT-Ada | Building an FPV Drone Flight Simulator"](https://www.youtube.com/watch?v=CO84menYJfw) by fal**. The drone, the code and the maps here are separate work. No file from the video is used.
 
-One idea is different: Claude designed the drone as a CAD model (a computer design with real sizes and materials). The same file gives the game the shape of the drone, its mass and its balance.
+One idea is different: Claude designed the drone as a CAD model (a computer design with real sizes and materials). The same file gives the game the shape of the drone, its mass and its balance. **[See how the CAD file becomes the game](https://az9713.github.io/siskin-fpv-simulator/cad-to-game.html)**, with links to the code.
 
 ## Play the game
 
@@ -116,7 +116,7 @@ You need Windows, Unreal Engine 5.9, Visual Studio Build Tools 2022 with C++, Bl
 | `assets/` | Scripts that get and prepare the free scans, and the drone as FBX |
 | `phone/` | Touch sticks for the iPhone |
 | `process/` | The CAD design of the drone, its exports and the design log |
-| `docs/` | The web pages: development journey and map plan |
+| `docs/` | The web pages: development journey, from CAD file to game, and map plan |
 
 ## Credits
 

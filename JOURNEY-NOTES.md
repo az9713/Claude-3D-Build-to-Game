@@ -412,3 +412,8 @@ The user asked: update all documents, remove personal details, make a README wit
 - Cost: $0.
 
 **The video in the README.** GitHub shows a player only for a video that was uploaded as an attachment. The browser tool failed two times to send the file (9.4 MB, then 6 MB): `The "file_upload" call was never delivered to the Chrome extension`. The page itself could get the file from a temporary branch, which was deleted after that. No issue was created.
+
+**Page about the workflow.** The user asked if the CAD spec is used at all, and for a list of each use with links to the code. Then: a new page that shows how Claude Code, 3D Builds, Blender and Unreal work together. Result: `docs/cad-to-game.html`.
+- Test on a copy: battery mass in the export from 205 g to 305 g, same scripts. Hover throttle 22.5 % to 24.2 %, front motors 9,065 to 9,777 rpm, rear motors 9,532 to 10,215 rpm. Three checks failed as expected, because they hold the values of the real design.
+- `mass_properties.py` and `make_params.py` gave the same files as in the repository.
+- The page also lists what does not come from CAD, and where the tools did not fit together.

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Siskin 5: from CAD file to game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="How Claude Code, Claude 3D Builds, Blender and Unreal Engine work together: one CAD file gives a drone game its picture and its flight physics. With links to the code.">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:#0f172a;color:#cbd5e1;font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.12;color:#e2e8f0;margin:0 0 14px;text-wrap:balance}
+h2{font-size:27px;line-height:1.25;color:#e2e8f0;margin:56px 0 12px;padding-top:20px;border-top:1px solid #334155}
+h3{font-size:20px;color:#e2e8f0;margin:30px 0 8px}
+p{margin:0 0 16px}
+a{color:#2dd4bf}a:focus-visible{outline:2px solid #fb923c;outline-offset:3px}
+strong{color:#e2e8f0}
+code{background:#1e293b;border-radius:4px;padding:1px 5px;font-size:.88em;color:#e2e8f0;overflow-wrap:anywhere}
+.lead{font-size:20px;color:#e2e8f0}
+.meta{color:#94a3b8;font-size:15px}
+nav{background:#1e293b;border-radius:10px;padding:16px 20px;margin:28px 0}
+nav ol{margin:0;padding-left:22px;columns:2;column-gap:36px}nav li{break-inside:avoid;margin:3px 0}
+figure{margin:26px 0}figure img,figure video{width:100%;height:auto;display:block;border-radius:10px}
+figcaption{color:#94a3b8;font-size:14.5px;margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two figure{margin:0 0 10px}
+.wide{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.45}
+th{text-align:left;color:#e2e8f0;border-bottom:1px solid #334155;padding:8px 12px 8px 0;vertical-align:bottom}
+td{border-bottom:1px solid #1e293b;padding:8px 12px 8px 0;vertical-align:top}
+blockquote{margin:18px 0;padding:14px 18px;background:#1e293b;border-radius:10px;color:#e2e8f0}
+ul,ol{padding-left:24px;margin:0 0 16px}li{margin:5px 0}
+@media(max-width:640px){nav ol{columns:1}.two{grid-template-columns:1fr}main{padding-top:24px}}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}.three figure{margin:0}.three img{aspect-ratio:3/2;object-fit:cover}
+.flow{margin:28px 0;display:grid;grid-template-columns:1fr 1fr;gap:26px 18px}
+.box{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:13px 16px;position:relative;font-size:15.5px;line-height:1.45}
+.box b{display:block;color:#e2e8f0;font-size:16.5px}.box i{font-style:normal;color:#94a3b8;font-size:14.5px;display:block;margin-top:3px}
+.all{grid-column:1/-1}.cc{border-color:#fb923c}.cc b{color:#fb923c}.cad b{color:#2dd4bf}
+.box+.box::before{content:"↓";position:absolute;top:-25px;left:50%;transform:translateX(-50%);color:#94a3b8;font-size:17px;line-height:24px}
+.flow .first::before{content:none}
+.lane{color:#e2e8f0;font-weight:600;text-align:center;margin:0 0 -14px}
+.code figcaption{margin:0 0 6px}pre{margin:0;background:#1e293b;border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.55}
+pre:focus-visible{outline:2px solid #fb923c}pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+td a[href*="#L"]{white-space:nowrap}
+@media(max-width:640px){.three{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.lane.b{margin-top:8px}.box.num{order:1}.lane.a{order:0}.lane.b{order:2}.box.shp{order:3}.box.end{order:4}.cc,.cad{order:-1}}
+</style>
+</head>
+<body>
+<main>
+<h1>One drone, four tools: from CAD file to game</h1>
+<p class="lead">Claude 3D Builds designed the drone. Blender converted it. Unreal Engine runs the game. Claude Code wrote the files and ran the steps between them. One CAD file supplies both the picture and the flight physics.</p>
+<p class="meta"><a href="https://github.com/az9713/siskin-fpv-simulator">Code and download</a> · <a href="index.html">Full development journey</a> · <a href="map-plan.html">Map plan</a></p>
+
+<div class="three">
+<figure><img src="img/step-cad.jpg" alt="The drone in the CAD tool: dark frame, teal propellers, battery with a yellow strap" width="620" height="413"><figcaption>1. Claude 3D Builds: the design</figcaption></figure>
+<figure><img src="img/step-blender.jpg" alt="The same drone in Blender, seen from behind" width="960" height="640"><figcaption>2. Blender: the converted file, read back</figcaption></figure>
+<figure><img src="img/step-unreal.jpg" alt="The same drone in the Unreal game, seen from behind above a green field" width="960" height="640"><figcaption>3. Unreal Engine: in the game</figcaption></figure>
+</div>
+
+<nav aria-label="Contents"><ol>
+<li><a href="#flow">The way of the drone</a></li>
+<li><a href="#roles">What each tool did</a></li>
+<li><a href="#steps">The steps, with code</a></li>
+<li><a href="#uses">Each use of the CAD spec</a></li>
+<li><a href="#change">One change, from CAD to flight</a></li>
+<li><a href="#checks">Checks between the tools</a></li>
+<li><a href="#limits">What does not come from CAD</a></li>
+<li><a href="#gaps">Where the tools did not fit</a></li>
+<li><a href="#run">Run it yourself</a></li>
+</ol></nav>
+
+<h2 id="flow">1. The way of the drone</h2>
+<p>The CAD file goes two ways. One way takes the numbers and makes the drone fly correctly. The other way takes the shapes and makes it visible. Both ways meet again in the game.</p>
+<div class="flow" role="group" aria-label="The way of the drone from the CAD tool to the game">
+<div class="box all cc"><b>Claude Code</b>Writes the design files, all scripts and all code. Starts the other tools from the command line and checks their results.</div>
+<div class="box all cad"><b>Claude 3D Builds</b>The drone as text files: 97 parts with sizes, materials and masses.<i>Result: siskin5.json</i></div>
+<p class="lane a">Numbers, for the flight</p><p class="lane b">Shapes, for the picture</p>
+<div class="box num"><b>Python</b>Calculates mass, balance point and resistance to rotation.<i>Result: mass_properties.json</i></div>
+<div class="box shp first"><b>Blender</b>Joins the 97 parts to 7 game parts. It changes no shape.<i>Result: siskin5.fbx</i></div>
+<div class="box num"><b>Python</b>Adds the air-drag areas and the motor test data.<i>Result: SiskinParams.h</i></div>
+<div class="box shp"><b>Unreal import script</b>Loads the 7 parts and measures them again.<i>Result: /Game/Drone</i></div>
+<div class="box num"><b>C++ flight model</b>Calculates forces and movement 1,200 times per second.<i>SiskinFlight.h</i></div>
+<div class="box shp"><b>C++ game code</b>Puts the 7 parts at the same positions that the flight model uses.<i>SiskinPawn.cpp</i></div>
+<div class="box all end"><b>Unreal Engine 5.9</b>Draws the world, finds contact with ground and trees, reads the keys. The result is a normal Windows program.</div>
+</div>
+<p>In many games, an artist makes the shape and a programmer types in a weight. The two can disagree. Here, the visible propeller and the propeller that pushes the drone have the same position, because both come from the same file.</p>
+
+<h3>When does the game use the spec?</h3>
+<p><strong>Always when you fly.</strong> The numbers from the CAD file are compiled into the game program. They are not only for tests. In your own flight, the game runs the flight model for each frame and moves the visible drone to the calculated position: <a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinPawn.cpp#L251-L259">SiskinPawn.cpp:251–259</a>.</p>
+<div class="wide"><table><tr><th>Situation</th><th>Shapes from CAD</th><th>Flight physics from CAD</th></tr><tr><td>You fly, with the keyboard or the phone</td><td>Yes</td><td><strong>Yes</strong>: mass, balance, inertia, propeller positions, drag areas</td></tr><tr><td>Automatic tour (key T)</td><td>Yes</td><td>No. The drone follows a fixed path</td></tr><tr><td>You take control in the tour</td><td>Yes</td><td><strong>Yes</strong>, from that moment</td></tr><tr><td>Tests</td><td>Yes, in the Unreal test</td><td>Yes. They run the same flight model as the game</td></tr></table></div>
+
+<h2 id="roles">2. What each tool did</h2>
+<div class="wide"><table><tr><th>Tool</th><th>Task</th><th>How Claude Code used it</th></tr><tr><td>Claude 3D Builds</td><td>Design of the drone: 97 parts, 642 g. Checks for overlap, movement and strength</td><td>It wrote the design as text files and ran the tool from the command line. A background agent needed about 29 minutes</td></tr><tr><td>Blender 5.3</td><td>Conversion of the drone to FBX, a format that Unreal can import. Also the preparation of the scanned trees and rocks (<a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/assets/make_nature.py#L95-L105">make_nature.py:95–105</a>)</td><td>Python scripts, without a window</td></tr><tr><td>Unreal Engine 5.9</td><td>Picture, light, contact, keys, menu, Windows program</td><td>Python scripts for the import and the maps, C++ for the game, build commands. Tests ran with and without a window</td></tr><tr><td>Claude Code</td><td>Planning, all scripts and code, tests, documents</td><td>It directed the work. Separate agents designed the drone, looked for hazards and built the first Unreal project</td></tr></table></div>
+<p>No person drew a shape, moved a part in Blender or built a map by hand in the Unreal editor. The user chose the direction, approved the plans and results, installed Unreal, and flew the game.</p>
+
+<h2 id="steps">3. The steps, with code</h2>
+<h3>Step 1: the design is text</h3>
+<p>3D Builds reads a text language. Each part states its material, its sizes and how it is made. This is the start of the arm that holds a motor:</p>
+<figure class="code"><figcaption><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/process/source/project/arm.part.txt#L2-L13">arm.part.txt:2–13</a></figcaption><pre tabindex="0"><code>part &quot;Arm&quot; {
+  material &quot;Carbon fiber&quot; (density: 1550 kg/m3, modulus: 52 GPa, yield: 450 MPa)
+  color &quot;#2c3036&quot;
+  made by cnc_router
+  or made by waterjet
+
+  param t = 6 mm in 4..8 mm &quot;Thickness&quot;
+  param reach = 113.14 mm in 105..125 mm &quot;Center to motor&quot;
+  param root_w = 17 mm in 14..20 mm &quot;Width at the root&quot;
+  param tip_w = 12.5 mm in 10..16 mm &quot;Width near the motor&quot;
+  param arm_bolt = 36 mm in 32..40 mm &quot;Center to outer bolt&quot;
+  param stack = 30.5 mm in 25..31 mm &quot;Electronics hole spacing&quot;</code></pre></figure>
+<p>Some parts are bought parts with a known mass, such as the battery: <a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/process/source/project/battery.part.txt#L3-L7">battery.part.txt:3–7</a>. The assembly file joins all parts, with joints for the motors and the camera: <a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/process/source/project/main.asm.txt#L25-L35">main.asm.txt:25–35</a>.</p>
+
+<h3>Step 2: from shapes to weight and balance</h3>
+<p>The CAD export has the shape and mass of each part. It has no balance point and no inertia. Inertia tells how strongly an object resists rotation. A script adds up all parts:</p>
+<figure class="code"><figcaption><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/process/source/mass_properties.py#L24-L27">mass_properties.py:24–27</a></figcaption><pre tabindex="0"><code>def group(rs):
+    m = sum(r[1] for r in rs); c = sum(r[1] * r[2] for r in rs) / m
+    I = sum(r[3] + r[1] * ((r[2]-c) @ (r[2]-c) * np.eye(3) - np.outer(r[2]-c, r[2]-c)) for r in rs)
+    return m, c, I</code></pre></figure>
+<p>The result: 642 g, with the balance point 4 mm behind the center of the four motors.</p>
+
+<h3>Step 3: from numbers to C++</h3>
+<p>A second script turns the results into constants for the flight model. Only the camera axis and the spin directions of the motors were typed by hand in the script:</p>
+<figure class="code"><figcaption><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinParams.h#L5-L12">SiskinParams.h:5–12</a></figcaption><pre tabindex="0"><code>// From the 3D Builds model
+constexpr double kMass = 0.642135;
+constexpr double kInertia[3][3] = {{0.0018145, -3.2e-09, -4.2437e-06}, {-3.2e-09, 0.00215606, -1.4e-08}, {-4.2437e-06, -1.4e-08, 0.00317439}};
+constexpr double kPropPos[4][3] = {{-0.075984, -0.07999, 0.000324}, {0.08402, -0.07999, 0.000324}, {-0.075984, 0.080014, 0.000324}, {0.08402, 0.080014, 0.000324}};
+constexpr double kCameraPivot[3] = {0.056018, 1.2e-05, -0.009193};  // camera tilt axis
+constexpr double kSpin[4] = {-1, 1, 1, -1};  // +1 = counterclockwise from above
+constexpr double kRotorInertia = 6.1124e-06;
+constexpr double kShadowArea[3] = {0.00621784, 0.00945192, 0.0128285};  // seen from the front, side, top, without propellers</code></pre></figure>
+
+<h3>Step 4: the flight model uses them</h3>
+<p>For each propeller, the model calculates the push and the turning force at its real position. This happens 1,200 times per second:</p>
+<figure class="code"><figcaption><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinFlight.h#L166-L178">SiskinFlight.h:166–178</a></figcaption><pre tabindex="0"><code>        for (int i = 0; i &lt; 4; ++i) {
+            const Vec arm{data::kPropPos[i][0], data::kPropPos[i][1], data::kPropPos[i][2]};
+            const Vec v = air + Cross(rate, arm);
+            const double w = rotors[i].speed, side = -params.rotorDrag * w;
+            const Vec f{side * v.x, side * v.y, data::kThrust * w * (w - v.z * 6.283185307179586 / params.propPitch)};
+            force = force + f;
+            torque = torque + Cross(arm, f);
+            torque.z -= data::kSpin[i] * (data::kTorque * w * w + data::kRotorInertia * rotors[i].acceleration);
+            spin += data::kSpin[i] * data::kRotorInertia * w;
+        }
+
+        // Motion
+        const Vec acceleration = Rotate(attitude, force * (1 / data::kMass)) - Vec{0, 0, params.gravity};</code></pre></figure>
+
+<h3>Step 5: Blender converts the shapes</h3>
+<p>The help of 3D Builds lists no game format such as FBX or glTF, so Blender makes one. It joins the 97 parts to seven parts that can move separately. It sets the center of each rotor on its motor axis, and keeps the color of each face. Then it writes the file:</p>
+<figure class="code"><figcaption><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/assets/make_fbx.py#L71-L79">make_fbx.py:71–79</a></figcaption><pre tabindex="0"><code>for who, q in parts.items():
+    mesh = bpy.data.meshes.new(who); mats = np.concatenate(q[&quot;m&quot;]); names = sorted(set(mats))
+    mesh.from_pydata(np.concatenate(q[&quot;p&quot;]).tolist(), [], np.concatenate(q[&quot;t&quot;]).tolist())
+    for n in names: mesh.materials.append(bpy.data.materials[n])
+    mesh.polygons.foreach_set(&quot;material_index&quot;, [names.index(m) for m in mats])
+    mesh.shade_smooth(); mesh.normals_split_custom_set_from_vertices(np.concatenate(q[&quot;n&quot;]).tolist())
+    bpy.context.collection.objects.link(bpy.data.objects.new(who, mesh))
+fbx = str(here / &quot;siskin5.fbx&quot;)
+bpy.ops.export_scene.fbx(filepath=fbx, object_types={&quot;MESH&quot;}, mesh_smooth_type=&quot;FACE&quot;, add_leaf_bones=False, bake_anim=False)</code></pre></figure>
+
+<h3>Step 6: Unreal puts the drone together</h3>
+<p>The game places the seven parts at the positions from the same constants that the flight model uses:</p>
+<figure class="code"><figcaption><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinPawn.cpp#L56-L61">SiskinPawn.cpp:56–61</a></figcaption><pre tabindex="0"><code>    const auto Place = [](const double (&amp;P)[3]) { return ToUnreal(siskin::Vec{P[0], P[1], P[2]}); };
+    Part(TEXT(&quot;Frame&quot;), FVector::ZeroVector);
+    Part(TEXT(&quot;Battery&quot;), FVector::ZeroVector);
+    CameraMesh = Part(TEXT(&quot;Camera&quot;), Place(siskin::data::kCameraPivot));
+    for (int32 i = 0; i &lt; 4; ++i)
+        Rotors.Add(Part(*FString::Printf(TEXT(&quot;Rotor_%d&quot;), i + 1), Place(siskin::data::kPropPos[i])));</code></pre></figure>
+<p>The Unreal project does not have a copy of the flight model. It reads the file in the folder <code>flight</code>: <a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinSim.Build.cs#L12">SiskinSim.Build.cs:12</a>.</p>
+
+<h2 id="uses">4. Each use of the CAD spec</h2>
+<p>A star (*) marks a value that was typed by hand from the design. All other values go through scripts. The links open the exact lines on GitHub.</p>
+<h3>Numbers: how the drone flies</h3>
+<div class="wide"><table><tr><th>From the spec</th><th>Use</th><th>Code</th></tr><tr><td>Shape, position and mass of each part</td><td>Total mass, balance point and resistance to rotation (inertia)</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/process/source/mass_properties.py#L16-L34">mass_properties.py:16–34</a></td></tr><tr><td>Results of that script, and the shapes</td><td>Constants for the C++ code</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/make_params.py#L8-L36">make_params.py:8–36</a><br><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinParams.h#L5-L12">SiskinParams.h:5–12</a></td></tr><tr><td>Mass: 0.642 kg</td><td>Acceleration from the forces</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinFlight.h#L178">SiskinFlight.h:178</a></td></tr><tr><td>Inertia</td><td>How quickly the drone rolls, pitches and turns</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinFlight.h#L96-L104">SiskinFlight.h:96–104</a><br><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinFlight.h#L182-L185">SiskinFlight.h:182–185</a></td></tr><tr><td>Propeller positions from the balance point</td><td>Turning force of each motor</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinFlight.h#L166-L175">SiskinFlight.h:166–175</a></td></tr><tr><td>Propeller positions</td><td>Which motors the flight controller speeds up</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinFlight.h#L129-L133">SiskinFlight.h:129–133</a></td></tr><tr><td>Inertia of propeller and motor bell</td><td>How quickly a motor changes speed, and its turning effect on the drone</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinFlight.h#L60-L65">SiskinFlight.h:60–65</a><br><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinFlight.h#L173-L174">SiskinFlight.h:173–174</a></td></tr><tr><td>Area seen from the front, side and top</td><td>Air drag</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/make_params.py#L18-L36">make_params.py:18–36</a><br><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinFlight.h#L162-L164">SiskinFlight.h:162–164</a></td></tr><tr><td>Battery: 6 cells, 1.2 Ah *</td><td>Voltage falls during the flight</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinFlight.h#L42">SiskinFlight.h:42</a><br><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinFlight.h#L144-L146">SiskinFlight.h:144–146</a></td></tr><tr><td>Motor type: 2207, 1750 KV *</td><td>Selection of a similar published motor test</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/make_params.py#L38-L56">make_params.py:38–56</a></td></tr></table></div>
+<h3>Shapes: what you see and touch</h3>
+<div class="wide"><table><tr><th>From the spec</th><th>Use</th><th>Code</th></tr><tr><td>Shapes, positions, colors and materials</td><td>Seven game parts: frame, battery, camera, four rotors</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/assets/make_fbx.py#L49-L79">make_fbx.py:49–79</a></td></tr><tr><td>The seven parts</td><td>Import into Unreal, with a check of the propeller radius</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/setup_content.py#L13-L33">setup_content.py:13–33</a></td></tr><tr><td>Propeller and camera positions</td><td>Assembly of the drone in the game</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinPawn.cpp#L56-L61">SiskinPawn.cpp:56–61</a></td></tr><tr><td>Camera tilt axis * and angle of 30 degrees *</td><td>The view from the drone</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/make_params.py#L64">make_params.py:64</a><br><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinPawn.cpp#L81-L82">SiskinPawn.cpp:81–82</a><br><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinPawn.h#L50">SiskinPawn.h:50</a></td></tr><tr><td>Outer size of all parts</td><td>One box for contact with ground and trees</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinPawn.cpp#L76-L78">SiskinPawn.cpp:76–78</a><br><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinPawn.cpp#L428-L456">SiskinPawn.cpp:428–456</a></td></tr></table></div>
+
+<h2 id="change">5. One change, from CAD to flight</h2>
+<p>A test on a copy of the project shows the connection. The battery mass in the CAD export was changed from 205 g to 305 g. Then the same scripts and the same flight test ran again. No line of code was changed.</p>
+<div class="wide"><table><tr><th>Result</th><th>Battery 205 g</th><th>Battery 305 g</th></tr><tr><td>Mass of the drone</td><td>642 g</td><td>742 g</td></tr><tr><td>Balance point behind the motor center</td><td>4.0 mm</td><td>3.5 mm</td></tr><tr><td>Throttle to hover</td><td>22.5 %</td><td>24.2 %</td></tr><tr><td>Front motors in hover</td><td>9,065 rpm</td><td>9,777 rpm</td></tr><tr><td>Rear motors in hover</td><td>9,532 rpm</td><td>10,215 rpm</td></tr><tr><td>Current from the battery in hover</td><td>4.1 A</td><td>4.9 A</td></tr></table></div>
+<p>The heavier drone needs faster motors, as expected. The difference between front and rear became smaller, because the heavier battery moved the balance point forward.</p>
+<p>Three checks failed in this test, and that is correct. They hold the balance and inertia values of the real design, so they notice a changed drone. The test covers the scripts and the flight model. The mass was changed in the export, not in 3D Builds, and the Unreal game was not built again.</p>
+
+<h2 id="checks">6. Checks between the tools</h2>
+<p>Each conversion can make an error in size or direction. So the scripts measure the drone again after each step.</p>
+<div class="wide"><table><tr><th>Check</th><th>Expected</th><th>Measured</th><th>Code</th></tr><tr><td>Hover speed of each motor, calculated from mass and balance</td><td>9,068 rpm front, 9,535 rpm rear</td><td>9,068 and 9,536 rpm</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/test_flight.cpp#L58-L64">test_flight.cpp:58–64</a></td></tr><tr><td>The same speeds in Unreal</td><td>9,068 and 9,536 rpm</td><td>9,068 and 9,535 rpm</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinAutoTest.cpp#L144-L146">SiskinAutoTest.cpp:144–146</a></td></tr><tr><td>Propeller diameter after Blender</td><td>129.5 mm</td><td>129.55 mm</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/assets/make_fbx.py#L89-L90">make_fbx.py:89–90</a></td></tr><tr><td>Motor 1 to motor 2 after Blender</td><td>160.004 mm</td><td>160.004 mm</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/assets/make_fbx.py#L92">make_fbx.py:92</a></td></tr><tr><td>Propeller radius after the Unreal import</td><td>6.475 cm</td><td>6.4773 cm</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/setup_content.py#L31-L33">setup_content.py:31–33</a></td></tr><tr><td>A box of the drone’s size flies one tour lap</td><td>0 contacts</td><td>0 contacts</td><td><a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinAutoTest.cpp#L295-L307">SiskinAutoTest.cpp:295–307</a></td></tr></table></div>
+<p>The number of triangles also stayed the same from the CAD export to the Blender file: 185,238.</p>
+
+<h2 id="limits">7. What does not come from CAD</h2>
+<ul>
+<li><strong>Motor thrust.</strong> It comes from a published test of a similar motor and propeller: <a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/make_params.py#L38-L49">make_params.py:38–49</a>. A CAD shape does not tell how strongly a propeller pushes.</li>
+<li><strong>Estimates and standard values.</strong> The drag factor, the battery resistance and the settings of the flight controller are marked in the code: <a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/SiskinFlight.h#L33-L48">SiskinFlight.h:33–48</a>.</li>
+<li><strong>The automatic tour.</strong> It does not use the flight physics. It follows a fixed path with a calculated lean and a fixed motor speed: <a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinPawn.cpp#L190-L201">SiskinPawn.cpp:190–201</a>. The physics work when you fly.</li>
+<li><strong>Strength results.</strong> In the estimate, an arm breaks near 950 N. Nothing breaks in the game yet.</li>
+<li><strong>The STEP file.</strong> It is for CAD programs. The game does not read it.</li>
+</ul>
+<p><strong>Do not build the real drone from these files.</strong> A check found five faults, and one of them can cause a battery fire. They are listed in <a href="https://github.com/az9713/siskin-fpv-simulator/blob/main/JOURNEY-NOTES.md">JOURNEY-NOTES.md</a>.</p>
+
+<h2 id="gaps">8. Where the tools did not fit</h2>
+<p>The finished way runs with scripts, but each connection between two tools needed work:</p>
+<ul>
+<li><strong>3D Builds to physics:</strong> the export has no balance point and no inertia. The first total was also 4.1 g too high, because printed parts are listed as solid. The script now uses the tool’s own masses for them.</li>
+<li><strong>3D Builds to Unreal:</strong> the help of the tool lists no FBX, glTF or OBJ. This is the reason for Blender.</li>
+<li><strong>Blender:</strong> an empty start of Blender removed the unpacked libraries of an add-on that has no connection to this project. Blender put them back at its next normal start. The build commands now use an empty settings folder.</li>
+<li><strong>Different directions:</strong> in the design, the nose points to minus Y, in millimeters. The flight model uses X forward and Y left, in meters. Unreal uses Y right, in centimeters. The conversion is in one place for each step: <a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/flight/make_params.py#L11-L12">make_params.py:11–12</a> and <a href="https://github.com/az9713/siskin-fpv-simulator/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinPawn.h#L14-L17">SiskinPawn.h:14–17</a>.</li>
+<li><strong>Unreal without a window:</strong> its command-line mode does not place objects in a map. The scripts use the full editor instead, without a window.</li>
+<li><strong>Not one button:</strong> after a change of the design, you must export it and start each script again. The values with a star in section 4 must be changed by hand.</li>
+</ul>
+
+<h2 id="run">9. Run it yourself</h2>
+<p>To play only, use the <a href="https://github.com/az9713/siskin-fpv-simulator#play-the-game">Windows download</a>. To repeat the steps, you need Windows, Python with NumPy and Pillow, Visual Studio Build Tools 2022, Blender 5.3 and Unreal Engine 5.9. In PowerShell, in the project folder:</p>
+<pre tabindex="0"><code># 1. Numbers: CAD export to C++ constants, then the flight test
+python -X utf8 process/source/mass_properties.py process/export/siskin5.json process/export/mass_properties.json
+python -X utf8 flight/make_params.py
+flight\test.bat
+
+# 2. Shapes: CAD export to game file
+$env:BLENDER_USER_RESOURCES = (New-Item -ItemType Directory -Force "$env:TEMP\blender-empty").FullName
+&amp; "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P assets/make_fbx.py</code></pre>
+<p>Part 1 gives exactly the same files as in the repository. This was checked for this page. The commands for Unreal are in <a href="https://github.com/az9713/siskin-fpv-simulator/blob/main/unreal/README.md#build">unreal/README.md</a>. The full build on a clean computer was not tested.</p>
+</main>
+</body>
+</html>
