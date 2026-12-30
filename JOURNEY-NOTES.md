@@ -420,3 +420,5 @@ The user asked: update all documents, remove personal details, make a README wit
 - The page also lists what does not come from CAD, and where the tools did not fit together.
 
 **New repository name.** On December 29, 2026, the user renamed the repository from `siskin-fpv-simulator` to `Claude-3D-Build-to-Game`. All links in the documents changed. GitHub forwards old repository links. The old web page addresses do not forward. The ZIP file and the game keep their names.
+
+**Workflow diagram.** The user asked for a diagram from the 3D design to the game, with the place of Blender, Unreal and the other tools. Result: `docs/img/workflow.svg`, in the README and on both web pages.

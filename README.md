@@ -84,6 +84,12 @@ The design is not only a picture. When you fly, the game calculates each movemen
 
 The automatic tour uses only the shape, because it follows a fixed path. The strength of the motors comes from a published motor test, not from the design. [All details, with links to the code](https://az9713.github.io/Claude-3D-Build-to-Game/cad-to-game.html#play).
 
+## From the 3D design to the game
+
+[![Diagram of the workflow. Claude Code directs all steps. Claude 3D Builds designs the drone. Python takes the numbers for the C++ flight model, and Blender takes the shapes for Unreal Engine. Python and Blender also prepare free scans for the maps. Unreal Engine makes the game and the Windows program.](docs/img/workflow.svg)](https://az9713.github.io/Claude-3D-Build-to-Game/cad-to-game.html#flow)
+
+The small text on the arrows names the files. [Read about each step](https://az9713.github.io/Claude-3D-Build-to-Game/cad-to-game.html#steps).
+
 ## The views
 
 ![View from the drone over the lake](docs/img/lake.jpg)

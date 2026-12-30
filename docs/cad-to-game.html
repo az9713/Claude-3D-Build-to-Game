@@ -33,17 +33,11 @@ blockquote{margin:18px 0;padding:14px 18px;background:#1e293b;border-radius:10px
 ul,ol{padding-left:24px;margin:0 0 16px}li{margin:5px 0}
 @media(max-width:640px){nav ol{columns:1}.two{grid-template-columns:1fr}main{padding-top:24px}}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}.three figure{margin:0}.three img{aspect-ratio:3/2;object-fit:cover}
-.flow{margin:28px 0;display:grid;grid-template-columns:1fr 1fr;gap:26px 18px}
-.box{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:13px 16px;position:relative;font-size:15.5px;line-height:1.45}
-.box b{display:block;color:#e2e8f0;font-size:16.5px}.box i{font-style:normal;color:#94a3b8;font-size:14.5px;display:block;margin-top:3px}
-.all{grid-column:1/-1}.cc{border-color:#fb923c}.cc b{color:#fb923c}.cad b{color:#2dd4bf}
-.box+.box::before{content:"↓";position:absolute;top:-25px;left:50%;transform:translateX(-50%);color:#94a3b8;font-size:17px;line-height:24px}
-.flow .first::before{content:none}
-.lane{color:#e2e8f0;font-weight:600;text-align:center;margin:0 0 -14px}
+.diagram{margin:0}.diagram img{min-width:760px}
 .code figcaption{margin:0 0 6px}pre{margin:0;background:#1e293b;border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.55}
 pre:focus-visible{outline:2px solid #fb923c}pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
 td a[href*="#L"]{white-space:nowrap}
-@media(max-width:640px){td a[href*="#L"]{white-space:normal;overflow-wrap:anywhere}.three{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.lane.b{margin-top:8px}.box.num{order:1}.lane.a{order:0}.lane.b{order:2}.box.shp{order:3}.box.end{order:4}.cc,.cad{order:-1}}
+@media(max-width:640px){td a[href*="#L"]{white-space:normal;overflow-wrap:anywhere}.three{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -60,7 +54,7 @@ td a[href*="#L"]{white-space:nowrap}
 
 <nav aria-label="Contents"><ol>
 <li><a href="#play">What the spec does while you play</a></li>
-<li><a href="#flow">The way of the drone</a></li>
+<li><a href="#flow">The complete workflow</a></li>
 <li><a href="#roles">What each tool did</a></li>
 <li><a href="#steps">The steps, with code</a></li>
 <li><a href="#uses">Each use of the CAD spec</a></li>
@@ -87,20 +81,10 @@ td a[href*="#L"]{white-space:nowrap}
 <p><strong>Check in the finished game.</strong> The program file of the Windows download was searched for the design values. It contains the mass (stored as 1 divided by 0.642135), the inertia values, the propeller positions and the inertia of the rotors, with the same digits as in <a href="https://github.com/az9713/Claude-3D-Build-to-Game/blob/43761d4/flight/SiskinParams.h#L5-L12">SiskinParams.h:5–12</a>. The drag areas were not found in this search. The compiler can store a value in a different form.</p>
 <p>The spec does not decide everything. The strength of the motors comes from a published motor test, and some values are estimates. <a href="#limits">Section 8</a> lists them.</p>
 
-<h2 id="flow">2. The way of the drone</h2>
-<p>The CAD file goes two ways. One way takes the numbers and makes the drone fly correctly. The other way takes the shapes and makes it visible. Both ways meet again in the game.</p>
-<div class="flow" role="group" aria-label="The way of the drone from the CAD tool to the game">
-<div class="box all cc"><b>Claude Code</b>Writes the design files, all scripts and all code. Starts the other tools from the command line and checks their results.</div>
-<div class="box all cad"><b>Claude 3D Builds</b>The drone as text files: 97 parts with sizes, materials and masses.<i>Result: siskin5.json</i></div>
-<p class="lane a">Numbers, for the flight</p><p class="lane b">Shapes, for the picture</p>
-<div class="box num"><b>Python</b>Calculates mass, balance point and resistance to rotation.<i>Result: mass_properties.json</i></div>
-<div class="box shp first"><b>Blender</b>Joins the 97 parts to 7 game parts. It changes no shape.<i>Result: siskin5.fbx</i></div>
-<div class="box num"><b>Python</b>Adds the air-drag areas and the motor test data.<i>Result: SiskinParams.h</i></div>
-<div class="box shp"><b>Unreal import script</b>Loads the 7 parts and measures them again.<i>Result: /Game/Drone</i></div>
-<div class="box num"><b>C++ flight model</b>Calculates forces and movement 1,200 times per second.<i>SiskinFlight.h</i></div>
-<div class="box shp"><b>C++ game code</b>Puts the 7 parts at the same positions that the flight model uses.<i>SiskinPawn.cpp</i></div>
-<div class="box all end"><b>Unreal Engine 5.9</b>Draws the world, finds contact with ground and trees, reads the keys. The result is a normal Windows program.</div>
-</div>
+<h2 id="flow">2. The complete workflow</h2>
+<p>Claude Code directs all steps. The CAD file goes two ways. One way takes the numbers and makes the drone fly correctly. The other way takes the shapes and makes it visible. Both ways meet again in the game.</p>
+<figure><div class="wide diagram" tabindex="0"><a href="img/workflow.svg"><img src="img/workflow.svg" alt="Diagram of the workflow. Claude Code directs all steps. Claude 3D Builds designs the drone. Python takes the numbers for the C++ flight model, and Blender takes the shapes for Unreal Engine. Python and Blender also prepare free scans for the maps. Unreal Engine makes the game and the Windows program." width="1200" height="1284"></a></div><figcaption>From the 3D design to the finished game. The small text on the arrows names the files. Select the diagram to open it alone.</figcaption></figure>
+<p>Blender has two tasks: it converts the drone, and it prepares the scanned nature. Unreal Engine has three: it imports all models, it runs the game and its tests, and it makes the Windows program. Other tools helped outside this flow: ffmpeg made the video, and Playwright tested the phone page.</p>
 <p>In many games, an artist makes the shape and a programmer types in a weight. The two can disagree. Here, the visible propeller and the propeller that pushes the drone have the same position, because both come from the same file.</p>
 
 <h2 id="roles">3. What each tool did</h2>

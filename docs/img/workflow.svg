@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1284" width="1200" height="1284" role="img" aria-labelledby="wt wd">
+<title id="wt">Development workflow: from Claude 3D Builds to the finished game</title>
+<desc id="wd">Claude Code directs all steps. Claude 3D Builds designs the drone. Its file goes two ways: Python takes the numbers for the C++ flight model, and Blender takes the shapes for Unreal Engine. In a third way, Python and Blender prepare free scans for the maps. Unreal Engine puts all together, tests it and makes a Windows program. A failed check goes back to Claude Code. When you fly, the game calculates the movement with the numbers from the design.</desc>
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle}
+.t{font-size:23px;font-weight:700}.d{font-size:18.5px;fill:#cbd5e1}
+.f{font-size:16px;fill:#94a3b8;font-family:ui-monospace,Consolas,Menlo,monospace}
+.a{fill:none;stroke:#94a3b8;stroke-width:2.5}
+</style>
+<defs><marker id="m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+<marker id="o" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fb923c"/></marker></defs>
+<rect width="1200" height="1284" rx="16" fill="#0f172a"/>
+<rect x="24" y="64" width="1152" height="1016" rx="20" fill="none" stroke="#fb923c" stroke-width="2" stroke-dasharray="9 7"/>
+<rect x="150" y="24" width="900" height="80" rx="14" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/>
+<text x="600" y="57" class="t" fill="#fb923c">Claude Code</text>
+<text x="600" y="86" class="d">writes the design, all scripts and all code, starts each tool, and checks each result</text>
+<rect x="60" y="136" width="690" height="92" rx="12" fill="#1e293b" stroke="#2dd4bf" stroke-width="2"/>
+<text x="405.0" y="170" class="t" fill="#2dd4bf">Claude 3D Builds</text>
+<text x="405.0" y="199" class="d">designs the drone: 97 parts with sizes, materials and masses (642 g)</text>
+<rect x="780" y="136" width="330" height="92" rx="12" fill="#1e293b" stroke="#86efac" stroke-width="2"/>
+<text x="945.0" y="170" class="t" fill="#86efac">Free data</text>
+<text x="945.0" y="199" class="d">scanned nature, mountain heights</text>
+<path d="M225.0 228V312" class="a" marker-end="url(#m)"/>
+<rect x="160" y="245" width="131" height="24" fill="#0f172a"/>
+<text x="225.0" y="262" class="f">siskin5.json</text>
+<rect x="183" y="269" width="84" height="24" fill="#0f172a"/>
+<text x="225.0" y="286" class="f">numbers</text>
+<path d="M585.0 228V312" class="a" marker-end="url(#m)"/>
+<rect x="520" y="245" width="131" height="24" fill="#0f172a"/>
+<text x="585.0" y="262" class="f">siskin5.json</text>
+<rect x="548" y="269" width="74" height="24" fill="#0f172a"/>
+<text x="585.0" y="286" class="f">shapes</text>
+<path d="M945.0 228V312" class="a" marker-end="url(#m)"/>
+<rect x="912" y="245" width="65" height="24" fill="#0f172a"/>
+<text x="945.0" y="262" class="f">scans</text>
+<rect x="884" y="269" width="121" height="24" fill="#0f172a"/>
+<text x="945.0" y="286" class="f">height data</text>
+<rect x="60" y="316" width="330" height="142" rx="12" fill="#1e293b" stroke="#93c5fd" stroke-width="2"/>
+<text x="225.0" y="350" class="t" fill="#93c5fd">Python</text>
+<text x="225.0" y="379" class="d">calculates mass, balance point,</text>
+<text x="225.0" y="404" class="d">resistance to rotation, drag areas;</text>
+<text x="225.0" y="429" class="d">adds a published motor test</text>
+<rect x="420" y="316" width="330" height="142" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+<text x="585.0" y="350" class="t" fill="#fbbf24">Blender</text>
+<text x="585.0" y="379" class="d">joins the 97 parts to 7 game parts;</text>
+<text x="585.0" y="404" class="d">changes no shape;</text>
+<text x="585.0" y="429" class="d">measures the result</text>
+<rect x="780" y="316" width="330" height="142" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+<text x="945.0" y="350" class="t" fill="#fbbf24">Python and Blender</text>
+<text x="945.0" y="379" class="d">Python plans the map;</text>
+<text x="945.0" y="404" class="d">Blender prepares trees, plants,</text>
+<text x="945.0" y="429" class="d">rocks and ground</text>
+<path d="M225.0 458V532" class="a" marker-end="url(#m)"/>
+<rect x="150" y="482" width="150" height="24" fill="#0f172a"/>
+<text x="225.0" y="499" class="f">SiskinParams.h</text>
+<path d="M585.0 458V532" class="a" marker-end="url(#m)"/>
+<rect x="524" y="482" width="121" height="24" fill="#0f172a"/>
+<text x="585.0" y="499" class="f">siskin5.fbx</text>
+<path d="M945.0 458V532" class="a" marker-end="url(#m)"/>
+<rect x="861" y="482" width="168" height="24" fill="#0f172a"/>
+<text x="945.0" y="499" class="f">models, pictures</text>
+<rect x="60" y="536" width="330" height="142" rx="12" fill="#1e293b" stroke="#c4b5fd" stroke-width="2"/>
+<text x="225.0" y="570" class="t" fill="#c4b5fd">C++ and Visual Studio</text>
+<text x="225.0" y="599" class="d">flight model and game code;</text>
+<text x="225.0" y="624" class="d">number tests before the first</text>
+<text x="225.0" y="649" class="d">start in Unreal</text>
+<rect x="420" y="536" width="690" height="142" rx="12" fill="#1e293b" stroke="#f8fafc" stroke-width="2"/>
+<text x="765.0" y="570" class="t" fill="#f8fafc">Unreal Engine 5.9: import</text>
+<text x="765.0" y="599" class="d">Python scripts load the drone and measure it again,</text>
+<text x="765.0" y="624" class="d">make the materials, and build the maps:</text>
+<text x="765.0" y="649" class="d">lake and forest, and a test field</text>
+<path d="M225.0 678V752" class="a" marker-end="url(#m)"/>
+<rect x="160" y="702" width="131" height="24" fill="#0f172a"/>
+<text x="225.0" y="719" class="f">game program</text>
+<path d="M765 678V752" class="a" marker-end="url(#m)"/>
+<rect x="704" y="702" width="121" height="24" fill="#0f172a"/>
+<text x="765" y="719" class="f">drone, maps</text>
+<rect x="60" y="756" width="1050" height="118" rx="12" fill="#1e293b" stroke="#f8fafc" stroke-width="2"/>
+<text x="585.0" y="790" class="t" fill="#f8fafc">Unreal Engine 5.9: game</text>
+<text x="585.0" y="819" class="d">puts together the flight model, the drone and the maps; adds light, water, contact, keys and menu</text>
+<text x="585.0" y="844" class="d">an automatic test flight checks speed, height and lean</text>
+<path d="M585 874V946" class="a" marker-end="url(#m)"/>
+<rect x="496" y="897" width="178" height="24" fill="#0f172a"/>
+<text x="585" y="914" class="f">all checks passed</text>
+<rect x="60" y="950" width="1050" height="92" rx="12" fill="#1e293b" stroke="#f8fafc" stroke-width="2"/>
+<text x="585.0" y="984" class="t" fill="#f8fafc">Unreal Engine 5.9: package</text>
+<text x="585.0" y="1013" class="d">makes a normal Windows program that needs no Unreal</text>
+<path d="M1110 815H1146V64" fill="none" stroke="#fb923c" stroke-width="2.5"/><path d="M1146 64H1056" class="a" style="stroke:#fb923c" marker-end="url(#o)"/>
+<text transform="translate(1133 505) rotate(-90)" class="f" style="fill:#fb923c">a failed check goes back</text>
+<path d="M585 1042V1132" class="a" marker-end="url(#m)"/>
+<rect x="515" y="1074" width="140" height="24" fill="#0f172a"/>
+<text x="585" y="1091" class="f">ZIP on GitHub</text>
+<rect x="60" y="1136" width="1050" height="122" rx="12" fill="#134e4a" stroke="#2dd4bf" stroke-width="2.5"/>
+<text x="585" y="1172" class="t" fill="#f8fafc">You fly the drone</text>
+<text x="585" y="1203" class="d">For each key that you press, the game calculates the movement with the numbers from the 3D design.</text>
+<text x="585" y="1230" class="d">Keyboard, or an iPhone as touch sticks (through Node.js)</text>
+</svg>
