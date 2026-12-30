@@ -416,4 +416,5 @@ The user asked: update all documents, remove personal details, make a README wit
 **Page about the workflow.** The user asked if the CAD spec is used at all, and for a list of each use with links to the code. Then: a new page that shows how Claude Code, 3D Builds, Blender and Unreal work together. Result: `docs/cad-to-game.html`.
 - Test on a copy: battery mass in the export from 205 g to 305 g, same scripts. Hover throttle 22.5 % to 24.2 %, front motors 9,065 to 9,777 rpm, rear motors 9,532 to 10,215 rpm. Three checks failed as expected, because they hold the values of the real design.
 - `mass_properties.py` and `make_params.py` gave the same files as in the repository.
+- The user then asked if the spec is used only in tests. The page did not make this clear, so its first section now shows what the spec decides for each key in the real game. Check: the program file of the Windows download contains the mass (as 1 / 0.642135), the inertia, the propeller positions and the rotor inertia. The drag areas were not found in this simple form.
 - The page also lists what does not come from CAD, and where the tools did not fit together.

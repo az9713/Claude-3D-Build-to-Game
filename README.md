@@ -72,6 +72,18 @@ Press **Esc** to open it. The flight stands still while it is open. Use the mous
 - **Acro mode:** the drone keeps its lean when you release the keys. Set height hold to off before you roll upside down.
 - **On the ground**, the motors stop at low throttle. Press W to take off again.
 
+## What the CAD design does in your flight
+
+The design is not only a picture. When you fly, the game calculates each movement with it:
+
+- **Mass (0.642 kg):** how quickly the drone climbs.
+- **Balance point and propeller positions:** how much each motor must push. The rear motors turn about 5 % faster in hover.
+- **Resistance to rotation:** how quickly the drone leans and turns.
+- **Area from the front, side and top:** how strongly the air slows it.
+- **Outer size:** when it touches the ground or a tree.
+
+The automatic tour uses only the shape, because it follows a fixed path. The strength of the motors comes from a published motor test, not from the design. [All details, with links to the code](https://az9713.github.io/siskin-fpv-simulator/cad-to-game.html#play).
+
 ## The views
 
 ![View from the drone over the lake](docs/img/lake.jpg)
