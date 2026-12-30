@@ -418,3 +418,5 @@ The user asked: update all documents, remove personal details, make a README wit
 - `mass_properties.py` and `make_params.py` gave the same files as in the repository.
 - The user then asked if the spec is used only in tests. The page did not make this clear, so its first section now shows what the spec decides for each key in the real game. Check: the program file of the Windows download contains the mass (as 1 / 0.642135), the inertia, the propeller positions and the rotor inertia. The drag areas were not found in this simple form.
 - The page also lists what does not come from CAD, and where the tools did not fit together.
+
+**New repository name.** On December 29, 2026, the user renamed the repository from `siskin-fpv-simulator` to `Claude-3D-Build-to-Game`. All links in the documents changed. GitHub forwards old repository links. The old web page addresses do not forward. The ZIP file and the game keep their names.

@@ -4,17 +4,17 @@ Fly a small racing drone over a mountain lake and between the trees of a fir for
 
 https://github.com/user-attachments/assets/66655d50-f685-4e14-8db5-1d13a3476119
 
-The video shows the menu, then the automatic tour (33 seconds, no sound). If it does not play here, open the [55-second version](https://az9713.github.io/siskin-fpv-simulator/tour.mp4).
+The video shows the menu, then the automatic tour (33 seconds, no sound). If it does not play here, open the [55-second version](https://az9713.github.io/Claude-3D-Build-to-Game/tour.mp4).
 
-**[Download the game for Windows](https://github.com/az9713/siskin-fpv-simulator/releases/latest)** · **[Read the development journey](https://az9713.github.io/siskin-fpv-simulator/)** · [See the map plan](https://az9713.github.io/siskin-fpv-simulator/map-plan.html)
+**[Download the game for Windows](https://github.com/az9713/Claude-3D-Build-to-Game/releases/latest)** · **[Read the development journey](https://az9713.github.io/Claude-3D-Build-to-Game/)** · [See the map plan](https://az9713.github.io/Claude-3D-Build-to-Game/map-plan.html)
 
 This project was inspired by the video **["GPT-Ada | Building an FPV Drone Flight Simulator"](https://www.youtube.com/watch?v=CO84menYJfw) by fal**. The drone, the code and the maps here are separate work. No file from the video is used.
 
-One idea is different: Claude designed the drone as a CAD model (a computer design with real sizes and materials). The same file gives the game the shape of the drone, its mass and its balance. **[See how the CAD file becomes the game](https://az9713.github.io/siskin-fpv-simulator/cad-to-game.html)**, with links to the code.
+One idea is different: Claude designed the drone as a CAD model (a computer design with real sizes and materials). The same file gives the game the shape of the drone, its mass and its balance. **[See how the CAD file becomes the game](https://az9713.github.io/Claude-3D-Build-to-Game/cad-to-game.html)**, with links to the code.
 
 ## Play the game
 
-1. Open the [latest release](https://github.com/az9713/siskin-fpv-simulator/releases/latest) and download `siskin-fpv-simulator-windows.zip` (664 MB).
+1. Open the [latest release](https://github.com/az9713/Claude-3D-Build-to-Game/releases/latest) and download `siskin-fpv-simulator-windows.zip` (664 MB).
 2. Right-click the ZIP file and select **Extract All**.
 3. Open the new folder and double-click `SiskinSim.exe`. The game opens in a window. At the first start, trees and light need up to one minute to load completely.
 4. If Windows shows "Windows protected your PC", the reason is that the program has no paid signature. Select **More info**, then **Run anyway**, if you trust this source.
@@ -82,7 +82,7 @@ The design is not only a picture. When you fly, the game calculates each movemen
 - **Area from the front, side and top:** how strongly the air slows it.
 - **Outer size:** when it touches the ground or a tree.
 
-The automatic tour uses only the shape, because it follows a fixed path. The strength of the motors comes from a published motor test, not from the design. [All details, with links to the code](https://az9713.github.io/siskin-fpv-simulator/cad-to-game.html#play).
+The automatic tour uses only the shape, because it follows a fixed path. The strength of the motors comes from a published motor test, not from the design. [All details, with links to the code](https://az9713.github.io/Claude-3D-Build-to-Game/cad-to-game.html#play).
 
 ## The views
 
@@ -110,7 +110,7 @@ Any device on the same network can open the page and control the drone. Close th
 
 ## What is finished
 
-The map will become a loop with 12 gates, from a cabin through a forest and a cave into the night ([plan](https://az9713.github.io/siskin-fpv-simulator/map-plan.html)). The lake shore and the start of the forest are finished, with gates 4 to 6.
+The map will become a loop with 12 gates, from a cabin through a forest and a cave into the night ([plan](https://az9713.github.io/Claude-3D-Build-to-Game/map-plan.html)). The lake shore and the start of the forest are finished, with gates 4 to 6.
 
 Not in the game yet: the other parts of the map, sounds, damage after a crash, and wind in the trees. The drone lands on the water as on a floor.
 
