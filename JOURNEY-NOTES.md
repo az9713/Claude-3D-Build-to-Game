@@ -422,3 +422,5 @@ The user asked: update all documents, remove personal details, make a README wit
 **New repository name.** On December 29, 2026, the user renamed the repository from `siskin-fpv-simulator` to `Claude-3D-Build-to-Game`. All links in the documents changed. GitHub forwards old repository links. The old web page addresses do not forward. The ZIP file and the game keep their names.
 
 **Workflow diagram.** The user asked for a diagram from the 3D design to the game, with the place of Blender, Unreal and the other tools. Result: `docs/img/workflow.svg`, in the README and on both web pages.
+
+**Is Blender necessary?** The user asked if 3D Builds output can go directly to Unreal. Answer: probably yes for the drone, not tested. An earlier note says that Blender "is still needed", and the web page called the missing FBX export "the reason for Blender". Both were incomplete. Two direct ways: the STEP file with Datasmith (probably one color for each shape), or the JSON file with a new script. Decision: keep Blender, because it also prepares the scanned nature. The web page now has a table about this.

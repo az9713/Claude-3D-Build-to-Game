@@ -197,12 +197,21 @@ bpy.ops.export_scene.fbx(filepath=fbx, object_types={&quot;MESH&quot;}, mesh_smo
 <p>The finished way runs with scripts, but each connection between two tools needed work:</p>
 <ul>
 <li><strong>3D Builds to physics:</strong> the export has no balance point and no inertia. The first total was also 4.1 g too high, because printed parts are listed as solid. The script now uses the tool’s own masses for them.</li>
-<li><strong>3D Builds to Unreal:</strong> the help of the tool lists no FBX, glTF or OBJ. This is the reason for Blender.</li>
+<li><strong>3D Builds to Unreal:</strong> the help of the tool lists no FBX, glTF or OBJ. So a step between the two was necessary, and the project uses Blender for it. Blender was a choice, not the only way: see <a href="#direct">Is Blender necessary?</a></li>
 <li><strong>Blender:</strong> an empty start of Blender removed the unpacked libraries of an add-on that has no connection to this project. Blender put them back at its next normal start. The build commands now use an empty settings folder.</li>
 <li><strong>Different directions:</strong> in the design, the nose points to minus Y, in millimeters. The flight model uses X forward and Y left, in meters. Unreal uses Y right, in centimeters. The conversion is in one place for each step: <a href="https://github.com/az9713/Claude-3D-Build-to-Game/blob/43761d4/flight/make_params.py#L11-L12">make_params.py:11–12</a> and <a href="https://github.com/az9713/Claude-3D-Build-to-Game/blob/43761d4/unreal/SiskinSim/Source/SiskinSim/SiskinPawn.h#L14-L17">SiskinPawn.h:14–17</a>.</li>
 <li><strong>Unreal without a window:</strong> its command-line mode does not place objects in a map. The scripts use the full editor instead, without a window.</li>
 <li><strong>Not one button:</strong> after a change of the design, you must export it and start each script again. The values with a star in section 5 must be changed by hand.</li>
 </ul>
+
+<h3 id="direct">Is Blender necessary?</h3>
+<p><strong>Not strictly, for the drone.</strong> Unreal can probably read the output of 3D Builds directly. This was not tested. There are two ways:</p>
+<div class="wide"><table><tr><th>Direct way</th><th>For</th><th>Against</th></tr>
+<tr><td><strong>STEP file</strong> into the CAD importer of Unreal (Datasmith, included in Unreal 5.9)</td><td>Least new code. <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/importing-cad-files-into-unreal-engine-using-datasmith">Unreal makes the triangles itself</a></td><td>The file has 29 shapes and 29 colors, so probably one color for each shape. Details such as the yellow battery label would then be lost</td></tr>
+<tr><td><strong>JSON file</strong> with a script in Unreal</td><td>It holds the triangles, the positions, one color for each part and the names of the surfaces. Blender uses this file now</td><td>A new import script is necessary. As now, it must read the colors of single surfaces from the design text files</td></tr>
+</table></div>
+<p>In both ways, Unreal must also do the work that Blender does now: join the 97 parts to 7 game parts, and put the center of each propeller on its motor axis.</p>
+<p><strong>Why the project keeps Blender:</strong> it also prepares the trees, plants, rocks and ground. A direct import of the drone would not remove Blender from the project. The present conversion works, and its sizes are checked.</p>
 
 <h2 id="run">10. Run it yourself</h2>
 <p>To play only, use the <a href="https://github.com/az9713/Claude-3D-Build-to-Game#play-the-game">Windows download</a>. To repeat the steps, you need Windows, Python with NumPy and Pillow, Visual Studio Build Tools 2022, Blender 5.3 and Unreal Engine 5.9. In PowerShell, in the project folder:</p>
